@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>把博客安在 GitHub Pages 上 · Trump X.'s Blog</title>
+  <meta name="description" content="从建仓库到第一次上线，把这站跑通的过程记下来。">
+  <link rel="icon" href="dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="blog.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="index.html"><img src="dog.svg" alt="" width="42" height="42">Trump X.<span>'s Blog</span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#posts" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <article>
+      <a class="back" href="index.html#posts">← 全部文章</a>
+      <h1>把博客安在 GitHub Pages 上</h1>
+      <div class="meta"><time datetime="2026-12-27">2026-12-27</time><span class="topic">笔记</span></div>
+      <p>这站的首页就是 <code>index.html</code>。访问 <a href="https://xavier-trump.github.io/">xavier-trump.github.io</a> 时，GitHub Pages 会直接把这份文件送过来；点进具体文章，其实就是切到另一个 HTML 页面。</p>
+      <h2>仓库名决定网址</h2>
+      <p>在 GitHub 上建一个公开仓库，名字填 <code>用户名.github.io</code>。比如账号是 <code>octocat</code>，仓库就叫 <code>octocat.github.io</code>，主页地址是 <code>https://octocat.github.io/</code>。注意这里得填登录名，和显示昵称不是一回事。</p>
+      <h2>把首页放到根目录</h2>
+      <p>在仓库根目录先建个 <code>index.html</code>，塞一句 <code>&lt;h1&gt;你好，世界！&lt;/h1&gt;</code> 用来探路。推到 <code>main</code> 分支后，打开仓库的 <strong>Settings → Pages</strong>：</p>
+      <ol>
+        <li>在 <strong>Build and deployment</strong> 里，把来源选成 <strong>Deploy from a branch</strong>。</li>
+        <li>分支选 <code>main</code>，目录选 <code>/(root)</code>，保存。</li>
+        <li>去 <strong>Actions</strong> 里盯着部署跑完，再回 Pages 设置页点 <strong>Visit site</strong> 看看能不能打开。</li>
+      </ol>
+      <h2>再写一篇文章</h2>
+      <p>这站的文章和首页平级放在同一层。要发新篇时，直接拷一份现有文章另存为 <code>next.html</code>，把页签标题、摘要、日期、分类和正文换掉；再到首页的文章列表里复制一条 <code>class="post"</code> 的链接，把 <code>href</code> 改成 <code>next.html</code>，顺手更新文案就行。</p>
+      <p>首页会自动按链接里的分类生成筛选按钮。发完之后，点一下新文章的分类、再进正文读一遍，整条链路就算走通了。</p>
+    </article>
+  </main>
+  <footer class="wrap">
+    <span>© 2026 Trump X.</span>
+    <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </footer>
+</body>
+</html>
