@@ -137,7 +137,10 @@ article .back { display: inline-block; color: var(--muted); margin-bottom: 28px;
 code { background: var(--soft); padding: .1em .3em; border-radius: 4px; font: .89em/1.65 Consolas, monospace; }
 pre { overflow-x: auto; padding: 20px; border-radius: 12px; background: var(--soft); line-height: 1.5; }
 pre code { padding: 0; font-size: .92rem; }
-footer { height: 95px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+footer { height: 95px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; column-gap: 16px; }
+.copyright { flex-wrap: wrap; gap: 2px .3em; }
+.copyright span { white-space: nowrap; }
+footer a:not(.copyright) { flex-shrink: 0; }
 
 @media (max-width: 880px) {
   .hero { grid-template-columns: 1fr 49%; }
