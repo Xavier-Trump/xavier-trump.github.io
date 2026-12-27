@@ -24,7 +24,7 @@
   <meta name="twitter:image" content="https://xavier-trump.github.io/en/blog-card.png">
   <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://xavier-trump.github.io/en/rss.xml">
   <link rel="icon" href="../dog.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../style.css?v=3">
+  <link rel="stylesheet" href="../style.css?v=4">
   <script src="../blog.js?v=3"></script>
   <script defer src="../share.js?v=3"></script>
   <script defer src="../archive.js?v=3"></script>
@@ -63,13 +63,14 @@
       <h2>2026</h2>
       <div>
         <a class="archive-entry" href="github-pages.html">
+          <img class="cover" src="../covers/github-pages.webp" alt="" loading="lazy">
           <time datetime="2026-12-27">Dec 27</time>
-          <span>How I Set Up My Blog on GitHub Pages</span>
+          <span>Putting My Blog on GitHub Pages</span>
           <span class="archive-topic">Notes</span>
         </a>
       </div>
     </section>
-    <script type="application/json" id="search-index">{"github-pages.html": {"tags": ["GitHub Pages", "Site setup"], "text": "How I Set Up My Blog on GitHub Pages Here’s how I got this site up and running, from creating the repository to publishing my first page. 2026-12-27 Notes GitHub Pages Site setup This blog starts with index.html . Visit xavier-trump.github.io and GitHub Pages serves that file. Click a post and you’re opening another HTML page. Name the repo The repository name determines your URL. Create a public repository on GitHub and name it username.github.io . If you sign in as octocat , for example, name it octocat.github.io and your site will be at https://octocat.github.io/ . Use your GitHub username here, even if your profile shows a different display name. Add index.html First, create an index.html file in the root of the repository and put \u003ch1\u003e你好，世界！\u003c/h1\u003e in it as a test. After you push it to the main branch, open Settings → Pages in the repository: Under Build and deployment , set the source to Deploy from a branch . Select main as the branch and /(root) as the folder, then save. Go to Actions and keep an eye on the deployment until it finishes. Then head back to the Pages settings and click Visit site to see if it loads. Write a post When I first set up this blog, I kept each post in the same folder as the home page. To add another, I’d copy an existing post, save it as next.html , and change the page title, summary, date, category, and body. Then I’d duplicate a class=\"post\" link on the home page, point its href at next.html , and update the text. The home page builds its filters from the categories in those links. After publishing, I’d click the new post’s category, open the post, and read it through. That was my final check."}}</script>
+    <script type="application/json" id="search-index">{"github-pages.html": {"tags": ["GitHub Pages", "Site setup"], "text": "Putting My Blog on GitHub Pages How I got my blog online, starting with “Hello, world!” 2026-12-27 Notes GitHub Pages Site setup The home page is just index.html . When you visit xavier-trump.github.io , GitHub Pages sends you that file. Click a post and you’re on another HTML page. The repo name sets the URL Create a public repository on GitHub and call it username.github.io . If you sign in as octocat , for instance, your repo is octocat.github.io and your site lives at https://octocat.github.io/ . Use the username you sign in with here. The name on your profile can be different. Put index.html in the root Create index.html in the root of the repo and put \u003ch1\u003eHello, world!\u003c/h1\u003e in it to try things out. Push it to main , then open Settings → Pages in the repo. Under Build and deployment , choose Deploy from a branch . Pick main for the branch and /(root) for the folder, then save. Keep an eye on Actions . Once the deployment finishes, go back to Pages and click Visit site . See that “Hello, world!”? Write another post At first I kept all my posts in the same folder as the home page. I’d copy an old post, save it as next.html and swap out the title, summary, date, category and text. Then I’d copy a class=\"post\" link on the home page, change its href to next.html and update the wording. These days I write a Markdown file in posts/ , pick a cover image and run python tools/refresh.py . That gives me the post and its spot on the home page. Once it’s live, I click its category, open the post and give it a quick skim. If it looks right, I’m done."}}</script>
   </main>
   <footer class="wrap">
     <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>

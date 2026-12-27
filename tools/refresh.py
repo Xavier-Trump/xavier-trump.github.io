@@ -85,8 +85,7 @@ def build_language(posts, other_posts, *, english):
     topics = [(en.lower(), en if english else zh) for zh, en in CATEGORIES.items()]
     render('index', SITE_TITLE, t.intro, topics=topics,
            posts=sorted(posts, key=lambda p: not p.pinned))
-    render('about', t.about_title, t.about_intro, friends=read_friends(ROOT / 'friends.json'),
-           has_first_post=any(p.slug == 'github-pages' for p in posts))
+    render('about', t.about_title, t.about_intro, friends=read_friends(ROOT / 'friends.json'))
     render('archive', t.archive, t.archive_intro, **archive_data(posts, other, english))
     outputs[prefix + 'blog-card.png'] = card(english=english)
     for post in posts:
@@ -156,6 +155,8 @@ def refresh():
 def preview(draft, english_draft):
     posts = published_articles(ROOT, draft)
     outputs = build(posts, translations(ROOT, posts, english_draft))
+    for cover in {post.cover for post in posts if post.cover}:
+        outputs[cover] = (ROOT / cover).read_bytes()
     destination = Path(tempfile.mkdtemp(prefix='blog-preview-', dir=ROOT.parent))
     for asset in ROOT.iterdir():
         if asset.suffix.lower() in {'.css', '.js', '.svg', '.png', '.jpg', '.webp', '.woff2', '.txt'}:

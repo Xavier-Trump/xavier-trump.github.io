@@ -1,26 +1,27 @@
 ---
-title: How I Set Up My Blog on GitHub Pages
-description: Here’s how I got this site up and running, from creating the repository to publishing my first page.
+title: Putting My Blog on GitHub Pages
+description: How I got my blog online, starting with “Hello, world!”
 source_updated: 2026-12-27
 reviewed: 2026-12-27
+cover_alt: A golden retriever on a hillside watches a purple thunderbird fly alongside a paper plane with a yellow star.
 ---
 
-This blog starts with `index.html`. Visit [xavier-trump.github.io](https://xavier-trump.github.io/) and GitHub Pages serves that file. Click a post and you’re opening another HTML page.
+The home page is just `index.html`. When you visit [xavier-trump.github.io](https://xavier-trump.github.io/), GitHub Pages sends you that file. Click a post and you’re on another HTML page.
 
-## Name the repo {#repo}
+## The repo name sets the URL {#repo}
 
-The repository name determines your URL. Create a public repository on GitHub and name it `username.github.io`. If you sign in as `octocat`, for example, name it `octocat.github.io` and your site will be at `https://octocat.github.io/`. Use your GitHub username here, even if your profile shows a different display name.
+Create a public repository on GitHub and call it `username.github.io`. If you sign in as `octocat`, for instance, your repo is `octocat.github.io` and your site lives at [https://octocat.github.io/](https://octocat.github.io/). Use the username you sign in with here. The name on your profile can be different.
 
-## Add index.html {#publish}
+## Put index.html in the root {#publish}
 
-First, create an `index.html` file in the root of the repository and put `<h1>你好，世界！</h1>` in it as a test. After you push it to the `main` branch, open **Settings → Pages** in the repository:
+Create `index.html` in the root of the repo and put `<h1>Hello, world!</h1>` in it to try things out. Push it to `main`, then open **Settings → Pages** in the repo.
 
-1. Under **Build and deployment**, set the source to **Deploy from a branch**.
-2. Select `main` as the branch and `/(root)` as the folder, then save.
-3. Go to **Actions** and keep an eye on the deployment until it finishes. Then head back to the Pages settings and click **Visit site** to see if it loads.
+1. Under **Build and deployment**, choose **Deploy from a branch**.
+2. Pick `main` for the branch and `/(root)` for the folder, then save.
+3. Keep an eye on **Actions**. Once the deployment finishes, go back to **Pages** and click **Visit site**. See that “Hello, world!”?
 
-## Write a post {#write}
+## Write another post {#write}
 
-When I first set up this blog, I kept each post in the same folder as the home page. To add another, I’d copy an existing post, save it as `next.html`, and change the page title, summary, date, category, and body. Then I’d duplicate a `class="post"` link on the home page, point its `href` at `next.html`, and update the text.
+At first I kept all my posts in the same folder as the home page. I’d copy an old post, save it as `next.html` and swap out the title, summary, date, category and text. Then I’d copy a `class="post"` link on the home page, change its `href` to `next.html` and update the wording.
 
-The home page builds its filters from the categories in those links. After publishing, I’d click the new post’s category, open the post, and read it through. That was my final check.
+These days I write a Markdown file in `posts/`, pick a cover image and run `python tools/refresh.py`. That gives me the post and its spot on the home page. Once it’s live, I click its category, open the post and give it a quick skim. If it looks right, I’m done.

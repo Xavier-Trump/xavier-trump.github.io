@@ -202,7 +202,8 @@ nav a:is([aria-current="page"], [aria-current="location"])::after {
   gap: clamp(16px, 2.5vw, 36px);
   align-items: center;
 }
-.post img { width: 18%; flex: none; }
+.cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--soft); }
+.post .cover { width: 23%; flex: none; }
 .post > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .post:not([hidden]) ~ .post { border-top: 1px solid var(--line); }
 .notebook { width: 100%; mix-blend-mode: multiply; filter: contrast(1.36); }
@@ -254,7 +255,7 @@ time { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .archive-entry:not([hidden]) {
   display: grid;
   grid-template-columns: 58px 1fr auto;
-  align-items: baseline;
+  align-items: center;
   gap: 10px 20px;
   padding-block: 25px;
   font-size: 1.16rem;
@@ -262,6 +263,7 @@ time { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
   overflow-wrap: anywhere;
   border-bottom: 1px dashed var(--line);
 }
+.archive-entry:has(.cover):not([hidden]) { grid-template-columns: 116px 58px 1fr auto; }
 .archive-entry time, .archive-topic { color: var(--muted); font-weight: 400; font-size: .92rem; }
 .archive-topic { color: var(--link); max-width: 10em; }
 
@@ -274,6 +276,8 @@ article h1 { margin-bottom: 20px; font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-
 article .back { display: inline-block; color: var(--muted); padding-block: 8px; margin-bottom: 18px; font-size: .96rem; }
 article .back:hover { color: var(--link); }
 article .meta { flex-wrap: wrap; row-gap: 2px; padding-bottom: 26px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+article .meta:has(+ .cover) { padding-bottom: 0; border: 0; margin-bottom: 22px; }
+article > .cover { margin-bottom: 1.45em; }
 #reading-stats { margin-left: auto; font-variant-numeric: tabular-nums; }
 #stale-note { background: var(--soft); padding: 12px 18px; font-size: .95rem; border-radius: 6px; }
 #reading-progress {
@@ -332,6 +336,8 @@ li code { background: var(--paper); }
 .friends li { margin: 0; }
 .related h2, .friends h2 { font-size: 1.1em; margin-bottom: 10px; }
 .related { padding-top: 12px; }
+.related a { display: flex; align-items: center; gap: 16px; }
+.related .cover { width: min(30%, 116px); flex: none; }
 .prose img { max-width: 100%; margin-block: 1em; }
 .prose pre, .prose table { display: block; overflow-x: auto; }
 .prose pre { padding: 1em; border-radius: 8px; background: var(--soft); }
@@ -457,7 +463,6 @@ html:has(dialog[open]) { overflow: hidden; }
   }
   .contents[popover] strong { display: none; }
   .contents a { min-height: 44px; }
-  .post img { width: 20%; }
 }
 @media (max-width: 720px) {
   .archive-intro { align-items: stretch; flex-direction: column; gap: 22px; margin-bottom: 12px; }
@@ -467,6 +472,9 @@ html:has(dialog[open]) { overflow: hidden; }
   .archive-year h2 { font-size: 1.6rem; }
   .archive-entry:not([hidden]) { grid-template-columns: auto 1fr; gap: 6px 14px; padding-block: 16px; font-size: 1.05rem; }
   .archive-entry span:not(.archive-topic) { grid-area: 2 / 1 / 3 / 3; }
+  .archive-entry:has(.cover):not([hidden]) { grid-template-columns: clamp(84px, 25vw, 128px) auto 1fr; gap: 5px 10px; }
+  .archive-entry .cover { grid-area: 1 / 1 / 3 / 2; }
+  .archive-entry .cover ~ span:not(.archive-topic) { grid-area: 2 / 2 / 3 / 4; }
   .archive-topic { max-width: none; }
   .latest-posts { margin-bottom: 20px; }
   :root { --bar: 72px; }
@@ -486,13 +494,12 @@ html:has(dialog[open]) { overflow: hidden; }
   #latest svg { width: 22px; }
   :is(.filters, .tag-filters) { font-size: .88rem; gap: 4px; }
   :is(.filters, .tag-filters) button { padding-inline: 8px; }
-  .post:not([hidden]) { position: relative; display: block; padding: 23px 0; }
+  .post:not([hidden]) { display: block; padding: 23px 0; }
   .meta { font-size: .875rem; gap: 10px; }
   .post h3 { margin-block: 10px 6px; }
   .post p { font-size: .95rem; }
-  .post img { display: none; }
-  .post .meta { padding-right: 32px; }
-  .arrow { position: absolute; top: 18px; right: 0; width: 27px; height: 27px; padding: 3px; border: 0; }
+  .post .cover { width: 100%; margin-bottom: 16px; }
+  .arrow { display: none; }
   .reading { padding-block: 20px 56px; }
   article { font-size: 1.04rem; }
   article .back { margin-bottom: 12px; }

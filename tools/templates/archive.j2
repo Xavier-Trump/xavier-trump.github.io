@@ -27,6 +27,9 @@
       <div>
         {% for entry in entries %}
         <a class="archive-entry" href="{{ entry.href }}">
+          {% if entry.cover %}
+          <img class="cover" src="{{ assets }}{{ entry.cover }}" alt="" loading="lazy">
+          {% endif %}
           <time datetime="{{ entry.published.date() }}">{{ date_label(entry.published, short=true) }}</time>
           <span>{{ entry.title }}</span>
           <span class="archive-topic">{{ entry.category }}</span>

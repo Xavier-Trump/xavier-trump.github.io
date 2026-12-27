@@ -9,6 +9,9 @@
         <span class="topic">{{ post.category }}</span>
         <span id="reading-stats"{% if english %} data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"{% endif %}></span>
       </div>
+      {% if post.cover %}
+      <img class="cover" src="{{ assets }}{{ post.cover }}" alt="{{ post.cover_alt }}" fetchpriority="high">
+      {% endif %}
       <p id="stale-note" hidden>{{ t.stale }}</p>
       {% if outdated %}
       <p class="translation-note">The <a href="{{ switch_url }}">Chinese original</a> has been updated since this translation.</p>
@@ -38,7 +41,12 @@
       <section class="related">
         <h2>{{ t.related }}</h2>
         {% for entry in related %}
-        <a href="{{ entry.href }}">{{ entry.title }}</a>
+        <a href="{{ entry.href }}">
+          {% if entry.cover %}
+          <img class="cover" src="{{ assets }}{{ entry.cover }}" alt="" loading="lazy">
+          {% endif %}
+          {{ entry.title }}
+        </a>
         {% endfor %}
       </section>
       {% endif %}

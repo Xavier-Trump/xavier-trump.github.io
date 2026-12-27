@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How I Set Up My Blog on GitHub Pages · Trump X.&#39;s Blog</title>
-  <meta name="description" content="Here’s how I got this site up and running, from creating the repository to publishing my first page.">
+  <title>Putting My Blog on GitHub Pages · Trump X.&#39;s Blog</title>
+  <meta name="description" content="How I got my blog online, starting with “Hello, world!”">
   <link rel="canonical" href="https://xavier-trump.github.io/en/github-pages.html">
   <link rel="alternate" hreflang="zh-CN" href="https://xavier-trump.github.io/github-pages.html">
   <link rel="alternate" hreflang="en" href="https://xavier-trump.github.io/en/github-pages.html">
@@ -13,21 +13,21 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Trump X.&#39;s Blog">
   <meta property="og:url" content="https://xavier-trump.github.io/en/github-pages.html">
-  <meta property="og:title" content="How I Set Up My Blog on GitHub Pages">
-  <meta property="og:description" content="Here’s how I got this site up and running, from creating the repository to publishing my first page.">
+  <meta property="og:title" content="Putting My Blog on GitHub Pages">
+  <meta property="og:description" content="How I got my blog online, starting with “Hello, world!”">
   <meta property="og:image" content="https://xavier-trump.github.io/en/github-pages-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How I Set Up My Blog on GitHub Pages">
-  <meta name="twitter:description" content="Here’s how I got this site up and running, from creating the repository to publishing my first page.">
+  <meta name="twitter:title" content="Putting My Blog on GitHub Pages">
+  <meta name="twitter:description" content="How I got my blog online, starting with “Hello, world!”">
   <meta name="twitter:image" content="https://xavier-trump.github.io/en/github-pages-card.png">
   <meta name="generator" content="Trump X. / Markdown">
   <meta property="article:published_time" content="2026-12-27T00:00:00+08:00">
   <meta property="article:modified_time" content="2026-12-27T00:00:00+08:00">
   <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://xavier-trump.github.io/en/rss.xml">
   <link rel="icon" href="../dog.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../style.css?v=3">
+  <link rel="stylesheet" href="../style.css?v=4">
   <script src="../blog.js?v=3"></script>
   <script defer src="../share.js?v=3"></script>
   <script defer src="../reading-stats.js?v=3"></script>
@@ -59,27 +59,28 @@
   <main class="wrap reading">
     <article data-note="true">
       <a class="back" href="archive.html">← All posts</a>
-      <h1>How I Set Up My Blog on GitHub Pages</h1>
+      <h1>Putting My Blog on GitHub Pages</h1>
       <div class="meta">
         <time datetime="2026-12-27">Dec 27, 2026</time>
         <span class="topic">Notes</span>
         <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
       </div>
+      <img class="cover" src="../covers/github-pages.webp" alt="A golden retriever on a hillside watches a purple thunderbird fly alongside a paper plane with a yellow star." fetchpriority="high">
       <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
       <div class="prose">
-        <p>This blog starts with <code>index.html</code>. Visit <a href="https://xavier-trump.github.io/">xavier-trump.github.io</a> and GitHub Pages serves that file. Click a post and you’re opening another HTML page.</p>
-<h2 id="repo"><a href="#repo">Name the repo</a></h2>
-<p>The repository name determines your URL. Create a public repository on GitHub and name it <code>username.github.io</code>. If you sign in as <code>octocat</code>, for example, name it <code>octocat.github.io</code> and your site will be at <code>https://octocat.github.io/</code>. Use your GitHub username here, even if your profile shows a different display name.</p>
-<h2 id="publish"><a href="#publish">Add index.html</a></h2>
-<p>First, create an <code>index.html</code> file in the root of the repository and put <code>&lt;h1&gt;你好，世界！&lt;/h1&gt;</code> in it as a test. After you push it to the <code>main</code> branch, open <strong>Settings → Pages</strong> in the repository:</p>
+        <p>The home page is just <code>index.html</code>. When you visit <a href="https://xavier-trump.github.io/">xavier-trump.github.io</a>, GitHub Pages sends you that file. Click a post and you’re on another HTML page.</p>
+<h2 id="repo"><a href="#repo">The repo name sets the URL</a></h2>
+<p>Create a public repository on GitHub and call it <code>username.github.io</code>. If you sign in as <code>octocat</code>, for instance, your repo is <code>octocat.github.io</code> and your site lives at <a href="https://octocat.github.io/">https://octocat.github.io/</a>. Use the username you sign in with here. The name on your profile can be different.</p>
+<h2 id="publish"><a href="#publish">Put index.html in the root</a></h2>
+<p>Create <code>index.html</code> in the root of the repo and put <code>&lt;h1&gt;Hello, world!&lt;/h1&gt;</code> in it to try things out. Push it to <code>main</code>, then open <strong>Settings → Pages</strong> in the repo.</p>
 <ol>
-<li>Under <strong>Build and deployment</strong>, set the source to <strong>Deploy from a branch</strong>.</li>
-<li>Select <code>main</code> as the branch and <code>/(root)</code> as the folder, then save.</li>
-<li>Go to <strong>Actions</strong> and keep an eye on the deployment until it finishes. Then head back to the Pages settings and click <strong>Visit site</strong> to see if it loads.</li>
+<li>Under <strong>Build and deployment</strong>, choose <strong>Deploy from a branch</strong>.</li>
+<li>Pick <code>main</code> for the branch and <code>/(root)</code> for the folder, then save.</li>
+<li>Keep an eye on <strong>Actions</strong>. Once the deployment finishes, go back to <strong>Pages</strong> and click <strong>Visit site</strong>. See that “Hello, world!”?</li>
 </ol>
-<h2 id="write"><a href="#write">Write a post</a></h2>
-<p>When I first set up this blog, I kept each post in the same folder as the home page. To add another, I’d copy an existing post, save it as <code>next.html</code>, and change the page title, summary, date, category, and body. Then I’d duplicate a <code>class="post"</code> link on the home page, point its <code>href</code> at <code>next.html</code>, and update the text.</p>
-<p>The home page builds its filters from the categories in those links. After publishing, I’d click the new post’s category, open the post, and read it through. That was my final check.</p>
+<h2 id="write"><a href="#write">Write another post</a></h2>
+<p>At first I kept all my posts in the same folder as the home page. I’d copy an old post, save it as <code>next.html</code> and swap out the title, summary, date, category and text. Then I’d copy a <code>class="post"</code> link on the home page, change its <code>href</code> to <code>next.html</code> and update the wording.</p>
+<p>These days I write a Markdown file in <code>posts/</code>, pick a cover image and run <code>python tools/refresh.py</code>. That gives me the post and its spot on the home page. Once it’s live, I click its category, open the post and give it a quick skim. If it looks right, I’m done.</p>
       </div>
       <div class="post-tags">
         <a href="archive.html?tag=GitHub%20Pages">#GitHub Pages</a>
@@ -100,9 +101,9 @@
     <aside id="chapters" class="contents" aria-label="Table of contents">
       <img class="notebook" src="../notebook.webp" width="480" height="270" alt="">
       <strong>On this page</strong>
-      <a href="#repo">Name the repo</a>
-      <a href="#publish">Add index.html</a>
-      <a href="#write">Write a post</a>
+      <a href="#repo">The repo name sets the URL</a>
+      <a href="#publish">Put index.html in the root</a>
+      <a href="#write">Write another post</a>
       <a href="#top" class="to-top" hidden>Back to top ↑</a>
     </aside>
   </main>

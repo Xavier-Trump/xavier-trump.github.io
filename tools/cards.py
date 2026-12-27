@@ -3,7 +3,7 @@ from io import BytesIO
 from pathlib import Path
 import re
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 import qrcode
 import resvg_py
 
@@ -40,9 +40,15 @@ def letterhead(sheet, left, top):
     return draw
 
 
-def illustration(sheet, x, y, width):
-    with Image.open(ROOT / 'desk.png') as scene:
-        sheet.paste(scene.resize((width, round(width * 9 / 16)), Image.Resampling.LANCZOS), (x, y))
+def illustration(sheet, path, x, y, width):
+    size = (width, round(width * 9 / 16))
+    with Image.open(ROOT / path) as scene:
+        image = ImageOps.fit(ImageOps.exif_transpose(scene), size, Image.Resampling.LANCZOS)
+        if 'A' in image.getbands() or 'transparency' in image.info:
+            image = image.convert('RGBA')
+            sheet.paste(image, (x, y), image)
+        else:
+            sheet.paste(image, (x, y))
 
 
 def lines_for(text, width, face):
@@ -123,11 +129,15 @@ def lettering(draw, text, x, y, width, sizes, rows, *, title=False, english=Fals
 def card(post: Post | None = None, *, english: bool = False):
     sheet = Image.new('RGB', (1200, 630), PAPER)
     draw = letterhead(sheet, 60, 48)
-    illustration(sheet, 606, 160, 575)
     if post:
+        width = 1080
+        if post.cover:
+            illustration(sheet, post.cover, 640, 163, 500)
+            width = 540
         draw.text((65, 195), post.category, font=font(30, latin=english), fill='#a53212', anchor='lt')
-        lettering(draw, post.title, 60, 265, 540, range(64, 25, -2), 3, title=True, english=english)
+        lettering(draw, post.title, 60, 265, width, range(64, 25, -2), 3, title=True, english=english)
     else:
+        illustration(sheet, 'desk.png', 606, 160, 575)
         greeting = 'Hi, I’m' if english else '嗨，我是'
         lettering(draw, greeting, 60, 210, 520, [52], 1, english=english)
         draw.line((65, 402, 525, 384), MARKER, width=22)
@@ -142,9 +152,11 @@ def poster(post: Post, *, english: bool = False):
     draw.line((72, 182, 1008, 182), '#dcd8ce', 2)
     date = date_label(post.published, english=english)
     draw.text((75, 244), f'{post.category}    /    {date}', font=font(32, latin=english), fill='#a53212', anchor='lt')
-    illustration(sheet, 62, 655, 956)
-    bottom = lettering(draw, post.title, 72, 316, 930, range(90, 29, -2), 2, title=True, english=english)
-    lettering(draw, post.summary, 76, bottom + 24, 926, [40, 36, 32], 2, english=english)
+    if post.cover:
+        illustration(sheet, post.cover, 72, 624, 936)
+    top = 324 if post.cover else 480
+    bottom = lettering(draw, post.title, 72, top, 930, range(72, 29, -2), 2, title=True, english=english)
+    lettering(draw, post.summary, 76, bottom + 12, 926, [34, 32, 30], 2, english=english)
     draw.line((72, 1178, 1008, 1178), '#dcd8ce', 2)
     draw.text((74, 1240), AUTHOR, font=font(52, serif=True), fill=INK, anchor='lt')
     draw.text((76, 1330), SITE_HOST, font=font(31), fill=BODY, anchor='lt')

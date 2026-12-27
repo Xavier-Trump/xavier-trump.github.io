@@ -11,7 +11,7 @@ from markupsafe import Markup
 import mistune
 import yaml
 
-from feeds import Post, SITE_URL, TIMEZONE
+from feeds import Post, SITE_URL, TIMEZONE, cover_path
 from labels import CATEGORIES, TAGS
 
 MARKDOWN = mistune.create_markdown(escape=True, plugins=['table', 'strikethrough'])
@@ -22,6 +22,7 @@ RESERVED_IDS = {'top', 'chapters', 'theme', 'language', 'toc-toggle', 'reading-p
 @dataclass(frozen=True)
 class Article(Post):
     slug: str
+    cover_alt: str
     tags: tuple[str, ...]
     pinned: bool
     html: Markup
@@ -121,12 +122,22 @@ def read_source(path: Path, *, preview=False):
     return fields, match[2]
 
 
+def cover_alt(fields, cover):
+    alt = fields.get('cover_alt', '')
+    if not isinstance(alt, str) or (cover and not alt.strip()):
+        raise ValueError('请用 cover_alt 描述封面')
+    if not cover and alt:
+        raise ValueError('填写 cover_alt 前请先在中文稿设置 cover')
+    return alt.strip()
+
+
 def read_article(path: Path, *, preview=False):
     source = read_source(path, preview=preview)
     if source is None:
         return None
     fields, body = source
     slug = path.stem
+    cover = cover_path(fields.get('cover'))
     if not isinstance(fields.get('category'), str) or not fields['category'].strip():
         raise ValueError('请填写 category')
     tags = fields.get('tags', [])
@@ -138,6 +149,7 @@ def read_article(path: Path, *, preview=False):
         raise ValueError('更新日期早于发表日期')
     html, headings, text = render_markdown(body)
     return Article(
+        cover=cover, cover_alt=cover_alt(fields, cover),
         slug=slug, url=SITE_URL + quote(slug) + '.html', title=fields['title'].strip(),
         summary=fields['description'].strip(), category=fields['category'].strip(),
         published=published, updated=updated, pinned=fields.get('pinned', False),
@@ -186,6 +198,9 @@ def translations(root: Path, posts: list[Article], draft: Path | None = None):
     result = []
     for post, (fields, body) in sources:
         try:
+            if 'cover' in fields:
+                raise ValueError('英文稿沿用中文封面，只需填写 cover_alt')
+            alt = cover_alt(fields, post.cover)
             revision = article_date(fields['source_updated'])
             reviewed = article_date(fields['reviewed'])
             if not post.published <= revision <= post.modified or reviewed < revision:
@@ -194,6 +209,7 @@ def translations(root: Path, posts: list[Article], draft: Path | None = None):
         except (KeyError, ValueError) as error:
             raise ValueError(f'en/{post.slug}.md：{error}') from error
         result.append(Article(
+            cover=post.cover, cover_alt=alt,
             slug=post.slug, url=SITE_URL + 'en/' + post.href, title=fields['title'].strip(),
             summary=fields['description'].strip(), category=CATEGORIES.get(post.category, post.category),
             published=post.published, updated=revision, pinned=post.pinned,

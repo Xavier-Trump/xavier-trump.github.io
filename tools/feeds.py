@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import os
 import posixpath
+import re
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path, PurePosixPath
@@ -29,6 +30,14 @@ ET.register_namespace("dc", DC_NAMESPACE)
 ET.register_namespace("", SITEMAP_NAMESPACE)
 
 
+def cover_path(value: str | None) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r'covers/[\w-]+\.(?:webp|png|jpe?g)', value):
+        raise ValueError('封面路径请使用 covers/文件名.webp、.png 或 .jpg')
+    return value
+
+
 @dataclass(frozen=True)
 class Post:
     url: str
@@ -37,6 +46,7 @@ class Post:
     updated: datetime | None
     category: str
     summary: str
+    cover: str | None = field(default=None, kw_only=True)
 
     @property
     def modified(self) -> datetime:
@@ -167,6 +177,7 @@ def _read_post(
         published_node["datetime"],
         f"{filename} 发表时间",
     )
+    cover = article.select_one(':scope > img.cover[src]')
     return Post(
         url=url,
         title=title,
@@ -174,6 +185,7 @@ def _read_post(
         updated=updated,
         category=category,
         summary=_description(soup),
+        cover=cover_path(cover['src'].removeprefix('../')) if cover else None,
     )
 
 

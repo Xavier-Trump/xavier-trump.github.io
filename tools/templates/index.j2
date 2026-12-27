@@ -23,7 +23,9 @@
       </div>
       {% for entry in posts %}
       <a class="post" href="{{ entry.href }}">
-        <img class="notebook" src="{{ assets }}notebook.webp" alt="" width="480" height="270">
+        {% if entry.cover %}
+        <img class="cover" src="{{ assets }}{{ entry.cover }}" alt="" loading="lazy">
+        {% endif %}
         <div>
           <div class="meta"><time datetime="{{ entry.published.date() }}">{{ date_label(entry.published) }}</time><span class="topic">{{ entry.category }}</span>{% if entry.pinned %}<span class="pin">{{ t.pinned }}</span>{% endif %}</div>
           <h3>{{ entry.title }}</h3>
