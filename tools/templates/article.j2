@@ -10,7 +10,7 @@
         <span id="reading-stats"{% if english %} data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"{% endif %}></span>
       </div>
       {% if post.cover %}
-      <img class="cover" src="{{ assets }}{{ post.cover }}" alt="{{ post.cover_alt }}" fetchpriority="high">
+      <img class="cover" src="{{ root_path }}{{ post.cover }}" alt="{{ post.cover_alt }}" fetchpriority="high">
       {% endif %}
       <p id="stale-note" hidden>{{ t.stale }}</p>
       {% if outdated %}
@@ -56,7 +56,7 @@
         {% for entry in related %}
         <a href="{{ entry.href }}">
           {% if entry.cover %}
-          <img class="cover" src="{{ assets }}{{ entry.cover }}" alt="" loading="lazy">
+          <img class="cover" src="{{ root_path }}{{ entry.cover }}" alt="" loading="lazy">
           {% endif %}
           {{ entry.title }}
         </a>
@@ -66,7 +66,7 @@
     </article>
     <aside id="chapters" class="contents" aria-label="{{ t.toc }}">
       {% if post.headings %}
-      <img class="notebook" src="{{ assets }}notebook.webp" width="480" height="270" alt="">
+      <img class="notebook" src="{{ root_path }}assets/images/notebook.webp" width="480" height="270" alt="">
       <strong>{{ t.contents }}</strong>
       {% for anchor, label in post.headings %}
       <a href="#{{ anchor }}">{{ label }}</a>

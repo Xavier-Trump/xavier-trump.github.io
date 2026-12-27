@@ -8,7 +8,7 @@
         <a class="profile" href="https://github.com/Xavier-Trump"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21v-3.5c-3 .9-3.8-1.4-3.8-1.4-.6-1.4-1.6-1.6-1.6-1.6M15 21v-3a3 3 0 0 0-.9-2.3c3.4-.4 6.5-1.5 6.5-6.3a5 5 0 0 0-1.5-3.5 5 5 0 0 0-.1-4s-1.4-.4-4.5 1.6a13 13 0 0 0-5.1 0C6.4 1.5 5 1.9 5 1.9a5 5 0 0 0-.1 4 5 5 0 0 0-1.5 3.5c0 4.8 3.1 5.9 6.5 6.3A3 3 0 0 0 9 18"/></svg>GitHub <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
       <div class="desk">
-        <img src="{{ assets }}desk.png" width="1280" height="720" fetchpriority="high" alt="{{ t.desk }}">
+        <img src="{{ root_path }}assets/images/desk.png" width="1280" height="720" fetchpriority="high" alt="{{ t.desk }}">
       </div>
     </section>
     <section class="latest-posts" aria-labelledby="latest">
@@ -24,7 +24,7 @@
       {% for entry in posts %}
       <a class="post" href="{{ entry.href }}">
         {% if entry.cover %}
-        <img class="cover" src="{{ assets }}{{ entry.cover }}" alt="" loading="lazy">
+        <img class="cover" src="{{ root_path }}{{ entry.cover }}" alt="" loading="lazy">
         {% endif %}
         <div>
           <div class="meta"><time datetime="{{ entry.published.date() }}">{{ date_label(entry.published) }}</time><span class="topic">{{ entry.category }}</span>{% if entry.pinned %}<span class="pin">{{ t.pinned }}</span>{% endif %}</div>

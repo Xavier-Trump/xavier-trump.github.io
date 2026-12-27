@@ -2,7 +2,7 @@
 {% block main %}
   <main class="wrap archive">
     <div class="archive-intro">
-      <h1><img class="notebook" src="{{ assets }}notebook.webp" width="480" height="270" alt=""><span>{{ t.archive }}</span></h1>
+      <h1><img class="notebook" src="{{ root_path }}assets/images/notebook.webp" width="480" height="270" alt=""><span>{{ t.archive }}</span></h1>
       <form id="archive-search" role="search" hidden>
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
         <input id="query" name="q" type="search" aria-label="{{ t.search }}" placeholder="{{ t.placeholder }}">
@@ -28,7 +28,7 @@
         {% for entry in entries %}
         <a class="archive-entry" href="{{ entry.href }}">
           {% if entry.cover %}
-          <img class="cover" src="{{ assets }}{{ entry.cover }}" alt="" loading="lazy">
+          <img class="cover" src="{{ root_path }}{{ entry.cover }}" alt="" loading="lazy">
           {% endif %}
           <time datetime="{{ entry.published.date() }}">{{ date_label(entry.published, short=true) }}</time>
           <span>{{ entry.title }}</span>

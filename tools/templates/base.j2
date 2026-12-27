@@ -28,26 +28,26 @@
   <meta property="article:modified_time" content="{{ post.modified.isoformat() }}">
   {% endif %}
   <link rel="alternate" type="application/rss+xml" title="{{ site_title }}" href="{{ site_url }}rss.xml">
-  <link rel="icon" href="{{ assets }}dog.svg" type="image/svg+xml">
+  <link rel="icon" href="{{ root_path }}assets/images/dog.svg" type="image/svg+xml">
   {% if name == 'index' %}
-  <link rel="preload" href="{{ assets }}dm-serif-text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ root_path }}assets/fonts/dm-serif-text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   {% endif %}
-  <link rel="stylesheet" href="{{ assets }}style.css?v=5">
-  <script src="{{ assets }}blog.js?v=3"></script>
-  <script defer src="{{ assets }}share.js?v=4"></script>
+  <link rel="stylesheet" href="{{ root_path }}assets/css/style.css?v=5">
+  <script src="{{ root_path }}assets/js/blog.js?v=3"></script>
+  <script defer src="{{ root_path }}assets/js/share.js?v=4"></script>
   {% if post %}
-  <script defer src="{{ assets }}reading-stats.js?v=3"></script>
-  <script defer src="{{ assets }}reading.js?v=3"></script>
+  <script defer src="{{ root_path }}assets/js/reading-stats.js?v=3"></script>
+  <script defer src="{{ root_path }}assets/js/reading.js?v=3"></script>
   {% if stats_api %}
-  <script defer src="{{ assets }}engagement.js"></script>
+  <script defer src="{{ root_path }}assets/js/engagement.js"></script>
   {% endif %}
   {% elif name == 'archive' %}
-  <script defer src="{{ assets }}archive.js?v=3"></script>
+  <script defer src="{{ root_path }}assets/js/archive.js?v=3"></script>
   {% endif %}
 </head>
 <body{% if post %} id="top" class="post-page"{% endif %}>
   <header class="wrap">
-    <a class="brand" href="index.html" aria-label="{{ site_title }} · {{ t.home }}"><img src="{{ assets }}dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <a class="brand" href="index.html" aria-label="{{ site_title }} · {{ t.home }}"><img src="{{ root_path }}assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
     <nav aria-label="{{ t.navigation }}">
       <a href="index.html"{% if name == "index" %} aria-current="page"{% endif %}>{{ t.home }}</a>
       <a href="archive.html"{% if name == "archive" %} aria-current="page"{% elif name == "article" %} aria-current="location"{% endif %}>{{ t.posts }}</a>
@@ -75,7 +75,7 @@
     <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="{{ t.copyright }}"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
     <div class="site-links">
       <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
-      <a href="{{ assets }}sitemap.xml">{{ t.sitemap }}</a>
+      <a href="{{ root_path }}sitemap.xml">{{ t.sitemap }}</a>
       <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">{{ t.source }} <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </div>
   </footer>

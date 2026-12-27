@@ -1,16 +1,14 @@
 """Render static link cards and downloadable posters from the blog's own artwork."""
 from io import BytesIO
-from pathlib import Path
 import re
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import qrcode
 import resvg_py
 
-from feeds import AUTHOR, SITE_HOST, SITE_TITLE, Post
+from feeds import AUTHOR, SITE_DIR, SITE_HOST, SITE_TITLE, Post
 from labels import date_label
 
-ROOT = Path(__file__).resolve().parents[1]
 PAPER = '#fcfcfc'
 INK = '#25221c'
 BODY = '#554f43'
@@ -32,7 +30,7 @@ def font(size, *, bold=False, serif=False, latin=False):
 
 
 def letterhead(sheet, left, top):
-    logo = resvg_py.svg_to_bytes(svg_path=str(ROOT / 'dog.svg'), width=88, height=88)
+    logo = resvg_py.svg_to_bytes(svg_path=str(SITE_DIR / 'assets/images/dog.svg'), width=88, height=88)
     icon = Image.open(BytesIO(logo)).convert('RGBA')
     sheet.paste(icon, (left, top), icon)
     draw = ImageDraw.Draw(sheet)
@@ -42,7 +40,7 @@ def letterhead(sheet, left, top):
 
 def illustration(sheet, path, x, y, width):
     size = (width, round(width * 9 / 16))
-    with Image.open(ROOT / path) as scene:
+    with Image.open(SITE_DIR / path) as scene:
         image = ImageOps.fit(ImageOps.exif_transpose(scene), size, Image.Resampling.LANCZOS)
         if 'A' in image.getbands() or 'transparency' in image.info:
             image = image.convert('RGBA')
@@ -137,7 +135,7 @@ def card(post: Post | None = None, *, english: bool = False):
         draw.text((65, 195), post.category, font=font(30, latin=english), fill='#a53212', anchor='lt')
         lettering(draw, post.title, 60, 265, width, range(64, 25, -2), 3, title=True, english=english)
     else:
-        illustration(sheet, 'desk.png', 606, 160, 575)
+        illustration(sheet, 'assets/images/desk.png', 606, 160, 575)
         greeting = 'Hi, I’m' if english else '嗨，我是'
         lettering(draw, greeting, 60, 210, 520, [52], 1, english=english)
         draw.line((65, 402, 525, 384), MARKER, width=22)

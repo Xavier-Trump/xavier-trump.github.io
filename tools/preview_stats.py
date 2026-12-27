@@ -10,9 +10,8 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from feeds import TIMEZONE
+from feeds import ROOT, TIMEZONE
 
-ROOT = Path(__file__).resolve().parents[1]
 API = '/api/stats'
 
 

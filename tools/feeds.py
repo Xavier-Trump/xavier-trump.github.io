@@ -15,6 +15,8 @@ from xml.etree import ElementTree as ET
 from bs4 import BeautifulSoup
 
 
+ROOT = Path(__file__).resolve().parents[1]
+SITE_DIR = ROOT / "docs"
 SITE_URL = "https://xavier-trump.github.io/"
 SITE_HOST = urlparse(SITE_URL).hostname
 SITE_TITLE = "Trump X.'s Blog"
@@ -219,8 +221,16 @@ def _collect_posts(
     return posts
 
 
-def load_posts(root: Path) -> list[Post]:
+def _site_directory(root: Path) -> Path:
+    """Accept the repository or an already built, standalone site."""
     root = Path(root).resolve()
+    if (root / 'docs' / '.nojekyll').is_file():
+        return root / 'docs'
+    return root
+
+
+def load_posts(root: Path) -> list[Post]:
+    root = _site_directory(root)
     index = _load_html(root / "index.html")
     return _collect_posts(root, index)
 
@@ -335,7 +345,7 @@ def build_feeds(
     archive: bool | None = None,
     translations: list[Post] | None = None,
 ) -> dict[str, bytes]:
-    root = Path(root).resolve()
+    root = _site_directory(root)
     english_path = root / "en/index.html"
     english_index = _load_html(english_path) if english_path.is_file() else None
     if translations is None and english_index is not None:
@@ -454,7 +464,7 @@ def write_outputs(root: Path, outputs: dict[str, bytes | None]) -> None:
 
 
 def generate(root: Path) -> dict[str, bytes]:
-    root = Path(root).resolve()
+    root = _site_directory(root)
     posts = load_posts(root)
     outputs = build_feeds(root, posts)
     write_outputs(root, outputs)
@@ -462,9 +472,8 @@ def generate(root: Path) -> dict[str, bytes]:
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parents[1]
     try:
-        outputs = generate(root)
+        outputs = generate(SITE_DIR)
     except (OSError, ValueError) as exc:
         print(f"feeds: {exc}", file=sys.stderr)
         return 1
