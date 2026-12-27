@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>Trump X.'s Blog</title>
+    <link>https://xavier-trump.github.io/</link>
+    <description>随手发点想发的东西。</description>
+    <language>zh-CN</language>
+    <atom:link href="https://xavier-trump.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <item>
+      <title>把博客安在 GitHub Pages 上</title>
+      <link>https://xavier-trump.github.io/github-pages.html</link>
+      <guid isPermaLink="true">https://xavier-trump.github.io/github-pages.html</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-27T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>笔记</category>
+      <description>从建仓库到第一次上线，把这站跑通的过程记下来。</description>
+    </item>
+  </channel>
+</rss>

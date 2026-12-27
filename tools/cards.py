@@ -1,0 +1,126 @@
+"""Render static link cards and downloadable posters from the blog's own artwork."""
+from io import BytesIO
+from pathlib import Path
+import re
+
+from PIL import Image, ImageDraw, ImageFont
+import qrcode
+import resvg_py
+
+from feeds import AUTHOR, SITE_HOST, SITE_TITLE, Post
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = '#fcfcfc'
+INK = '#25221c'
+BODY = '#554f43'
+MARKER = '#ffce46'
+
+
+def png(sheet):
+    data = BytesIO()
+    sheet.save(data, format='PNG', optimize=True)
+    return data.getvalue()
+
+
+def font(size, *, bold=False, serif=False):
+    if serif:
+        return ImageFont.truetype('georgiab.ttf', size)
+    return ImageFont.truetype('msyhbd.ttc' if bold else 'msyh.ttc', size)
+
+
+def letterhead(sheet, left, top):
+    logo = resvg_py.svg_to_bytes(svg_path=str(ROOT / 'dog.svg'), width=88, height=88)
+    icon = Image.open(BytesIO(logo)).convert('RGBA')
+    sheet.paste(icon, (left, top), icon)
+    draw = ImageDraw.Draw(sheet)
+    draw.text((left + 108, top + 44), SITE_TITLE, font=font(43, serif=True), fill=INK, anchor='lm')
+    return draw
+
+
+def illustration(sheet, x, y, width):
+    with Image.open(ROOT / 'desk.png') as scene:
+        sheet.paste(scene.resize((width, round(width * 9 / 16)), Image.Resampling.LANCZOS), (x, y))
+
+
+def lines_for(text, width, face):
+    line = ''
+    # Keep names such as GitHub Pages together when they fit on one line.
+    tokens = re.findall(r'[A-Za-z0-9]+(?: [A-Za-z0-9]+)*|.', text)
+    pieces = []
+    for phrase in tokens:
+        if face.getlength(phrase) <= width:
+            pieces.append(phrase)
+        else:
+            for word in re.findall(r'[^ ]+| ', phrase):
+                if face.getlength(word) > width:
+                    pieces.extend(word)
+                else:
+                    pieces.append(word)
+    for token in pieces:
+        if line and face.getlength(line + token) > width:
+            yield line.rstrip()
+            line = ''
+        line = (line + token).lstrip()
+    if line:
+        yield line
+
+
+def lettering(draw, text, x, y, width, sizes, rows, *, title=False):
+    for size in sizes:
+        face = font(size, bold=title)
+        lines = list(lines_for(text, width, face))
+        orphan = len(lines) > 1 and len(lines[-1]) == 1 and size > 40
+        if not orphan and len(lines) <= rows and all(face.getlength(line) <= width for line in lines):
+            break
+    else:
+        if title:
+            raise ValueError(f'标题超出分享图的排版空间，请调整标题或字号：{text}')
+        lines = lines[:rows]
+        while face.getlength(lines[-1] + '…') > width:
+            lines[-1] = lines[-1][:-1]
+        lines[-1] += '…'
+    for i, line in enumerate(lines):
+        if title and i == len(lines) - 1:
+            draw.line((x, y + size, x + face.getlength(line), y + size * .9), MARKER, width=size // 5)
+        draw.text((x, y), line, font=face, fill=INK if title else BODY, anchor='lt')
+        y += round(size * 1.38)
+    return y
+
+
+def card(post: Post | None = None):
+    sheet = Image.new('RGB', (1200, 630), PAPER)
+    draw = letterhead(sheet, 60, 48)
+    illustration(sheet, 606, 160, 575)
+    if post:
+        draw.text((65, 195), post.category, font=font(30), fill='#a53212', anchor='lt')
+        lettering(draw, post.title, 60, 265, 540, range(64, 25, -2), 3, title=True)
+    else:
+        lettering(draw, '嗨，我是', 60, 210, 520, [52], 1)
+        draw.line((65, 402, 525, 384), MARKER, width=22)
+        draw.text((60, 310), AUTHOR, font=font(98, serif=True), fill=INK, anchor='lt')
+    draw.text((65, 537), SITE_HOST, font=font(31), fill=BODY, anchor='lt')
+    return png(sheet)
+
+
+def poster(post: Post):
+    sheet = Image.new('RGB', (1080, 1440), PAPER)
+    draw = letterhead(sheet, 72, 60)
+    draw.line((72, 182, 1008, 182), '#dcd8ce', 2)
+    date = post.published.date().isoformat()
+    draw.text((75, 244), f'{post.category}    /    {date}', font=font(32), fill='#a53212', anchor='lt')
+    illustration(sheet, 62, 655, 956)
+    bottom = lettering(draw, post.title, 72, 316, 930, range(90, 29, -2), 2, title=True)
+    lettering(draw, post.summary, 76, bottom + 24, 926, [40, 36, 32], 2)
+    draw.line((72, 1178, 1008, 1178), '#dcd8ce', 2)
+    draw.text((74, 1240), AUTHOR, font=font(52, serif=True), fill=INK, anchor='lt')
+    draw.text((76, 1330), SITE_HOST, font=font(31), fill=BODY, anchor='lt')
+    qr = qrcode.QRCode(border=4)
+    qr.add_data(post.url)
+    qr.make(fit=True)
+    qr.box_size = max(1, 232 // (qr.modules_count + 8))
+    code = qr.make_image(fill_color='black', back_color='white').convert('RGB')
+    if code.width > 240:
+        raise ValueError('海报二维码过大，请缩短文章网址')
+    sheet.paste(code, (1024 - code.width, 1306 - code.height // 2))
+    draw.text((1000 - code.width, 1306), '扫码读原文', font=font(27), fill=BODY, anchor='rm')
+    return png(sheet)
