@@ -68,6 +68,7 @@
       <button aria-label="{{ t.close }}">×</button>
     </form>
     <img src="{{ post.slug }}-poster.png" alt="{{ t.poster_alt }}" loading="lazy" width="1080" height="1440">
-    <a class="action" download href="{{ post.slug }}-poster.png">{{ t.save }}</a>
+    <p class="poster-hint" hidden>{{ t.poster_hint }}</p>
+    <a class="action" download href="{{ post.slug }}-poster.png" data-full-size="{{ t.poster_full }}">{{ t.save }}</a>
   </dialog>
 {% endblock %}

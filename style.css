@@ -404,9 +404,14 @@ dialog form button { font-size: 1.65rem; width: 44px; height: 44px; margin-right
 dialog p { line-height: 1.7; color: var(--body); margin-bottom: 16px; }
 #subscribe .copy-action { padding-bottom: 22px; gap: 16px; font-size: .938rem; }
 #subscribe [role="status"] { position: absolute; bottom: -8px; }
-#poster { width: min(456px, 92vw, 54dvh + 24px); }
-#poster img { width: 100%; }
+#poster {
+  width: min(456px, 92vw);
+  width: min(456px, 92vw, max(260px, 75dvh - 134px));
+}
+#poster img { width: 100%; -webkit-touch-callout: default; }
+.poster-hint { margin: 12px 0 0; text-align: center; font-size: .92rem; line-height: 1.5; }
 #poster .action { margin-top: 18px; width: 100%; }
+#poster .poster-hint:not([hidden]) + .action { margin-top: 10px; }
 html:has(dialog[open]) { overflow: hidden; }
 @media (max-height: 580px) and (min-width: 921px) {
   .contents img { display: none; }

@@ -57,6 +57,8 @@ LABELS = {
     'related': ('相关文章', 'Related posts'),
     'poster': ('分享海报', 'Share poster'),
     'poster_alt': ('文章海报，含扫码阅读原文的二维码', 'Post poster with a QR code linking to the article'),
+    'poster_hint': ('长按上方海报，选择“保存图片”', 'Touch and hold to save.'),
+    'poster_full': ('查看高清原图', 'View full-size image'),
     'save': ('保存海报', 'Save poster'),
 }
 

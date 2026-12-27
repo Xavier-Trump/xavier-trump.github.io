@@ -4,6 +4,19 @@
   const COPIED_MESSAGE = document.documentElement?.dataset?.copied || '已复制';
   const MANUAL_HINT = document.documentElement?.dataset?.manualCopy || '复制失败，请手动复制';
   const canonical = document.querySelector('link[rel="canonical"]')?.href ?? '';
+  const posterLink = document.querySelector('#poster [data-full-size]');
+  if (posterLink) {
+    const ua = navigator.userAgent;
+    const mobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua)
+      || window.matchMedia('(pointer: coarse)').matches;
+    document.querySelector('#poster .poster-hint').hidden = !mobile;
+    // MQQBrowser alone also matches the standalone browser.
+    if (mobile && /MicroMessenger|\bQQ\/|\bQQ_iOS/i.test(ua)) {
+      posterLink.removeAttribute('download');
+      posterLink.textContent = posterLink.dataset.fullSize;
+    }
+  }
+
   const resetters = new Map();
   for (const action of document.querySelectorAll('.copy-action')) {
     const button = action.querySelector('button[data-copy]');
