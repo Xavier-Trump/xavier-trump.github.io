@@ -168,7 +168,7 @@ nav a:is([aria-current="page"], [aria-current="location"])::after {
 }
 
 /* Article index */
-#posts { margin-bottom: 40px; }
+.latest-posts { margin-bottom: 40px; }
 .section-head { border-bottom: 1px solid var(--ink); padding-bottom: 14px; gap: 12px; flex-wrap: wrap; }
 #latest { gap: 10px; font-size: 1.57rem; }
 #latest svg { color: var(--accent); transform: rotate(9deg); }
@@ -204,17 +204,6 @@ time { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .arrow { width: 46px; height: 46px; padding: 11px; border: 1px solid var(--line); border-radius: 50%; }
 .post:is(:hover, :focus-visible) .arrow { color: #25221c; background: var(--marker); border-color: var(--marker); }
 
-.archive-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  margin-left: auto;
-  min-height: 44px;
-  color: var(--body);
-  font-size: .95rem;
-}
-.archive-link svg { color: var(--link); }
 .post .meta { flex-wrap: wrap; row-gap: 5px; }
 .pin { font-weight: 600; color: var(--ink); text-decoration: underline 3px var(--marker); }
 
@@ -463,8 +452,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .archive-entry:not([hidden]) { grid-template-columns: auto 1fr; gap: 6px 14px; padding-block: 16px; font-size: 1.05rem; }
   .archive-entry span:not(.archive-topic) { grid-area: 2 / 1 / 3 / 3; }
   .archive-topic { max-width: none; }
-  .archive-link { margin-inline: auto; }
-  #posts { margin-bottom: 20px; }
+  .latest-posts { margin-bottom: 20px; }
   :root { --bar: 72px; }
   .wrap { width: calc(100% - 40px); }
   .brand { font-size: 1.25rem; }
