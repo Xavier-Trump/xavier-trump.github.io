@@ -38,6 +38,9 @@
   {% if post %}
   <script defer src="{{ assets }}reading-stats.js?v=3"></script>
   <script defer src="{{ assets }}reading.js?v=3"></script>
+  {% if stats_api %}
+  <script defer src="{{ assets }}engagement.js"></script>
+  {% endif %}
   {% elif name == 'archive' %}
   <script defer src="{{ assets }}archive.js?v=3"></script>
   {% endif %}

@@ -53,7 +53,7 @@ def related_to(post, posts):
     return sorted(matches, key=relevance, reverse=True)[:3]
 
 
-def build_language(posts, other_posts, *, english):
+def build_language(posts, other_posts, *, english, stats_api=None):
     prefix = 'en/' if english else ''
     target = '../' if english else 'en/'
     other = {p.slug: p for p in other_posts}
@@ -74,6 +74,7 @@ def build_language(posts, other_posts, *, english):
         image = quote(card_name(post.slug)) if post else 'blog-card.png'
         page = TEMPLATES.get_template(f'{name}.j2').render(
             name=name, title=title, description=description, post=post, t=t, english=english,
+            stats_api=stats_api,
             lang='en' if english else 'zh-CN', assets='../' if english else '',
             site_url=SITE_URL + prefix, url=SITE_URL + prefix + path, image=SITE_URL + prefix + image,
             switch_url=switch_url, alternates=alternates,
@@ -100,10 +101,10 @@ def build_language(posts, other_posts, *, english):
     return outputs
 
 
-def build(posts, translated):
+def build(posts, translated, *, stats_api=None):
     outputs = build_feeds(ROOT, posts, archive=True, translations=translated)
-    outputs.update(build_language(posts, translated, english=False))
-    outputs.update(build_language(translated, posts, english=True))
+    outputs.update(build_language(posts, translated, english=False, stats_api=stats_api))
+    outputs.update(build_language(translated, posts, english=True, stats_api=stats_api))
     return outputs
 
 
@@ -152,17 +153,22 @@ def refresh():
     print(f'已生成中文 {len(posts)} 篇、英文 {len(translated)} 篇及两份订阅和分享素材。')
 
 
-def preview(draft, english_draft):
-    posts = published_articles(ROOT, draft)
-    outputs = build(posts, translations(ROOT, posts, english_draft))
+def write_preview(destination, posts, translated, *, stats_api=None):
+    outputs = build(posts, translated, stats_api=stats_api)
     for cover in {post.cover for post in posts if post.cover}:
         outputs[cover] = (ROOT / cover).read_bytes()
-    destination = Path(tempfile.mkdtemp(prefix='blog-preview-', dir=ROOT.parent))
     for asset in ROOT.iterdir():
         if asset.suffix.lower() in {'.css', '.js', '.svg', '.png', '.jpg', '.webp', '.woff2', '.txt'}:
             if asset.name not in outputs and not asset.name.endswith(('-poster.png', '-card.png')):
                 shutil.copyfile(asset, destination / asset.name)
     write_outputs(destination, outputs)
+
+
+def preview(draft, english_draft):
+    posts = published_articles(ROOT, draft)
+    translated = translations(ROOT, posts, english_draft)
+    destination = Path(tempfile.mkdtemp(prefix='blog-preview-', dir=ROOT.parent))
+    write_preview(destination, posts, translated)
     if english_draft:
         print(destination / 'en' / (english_draft.stem + '.html'))
     else:

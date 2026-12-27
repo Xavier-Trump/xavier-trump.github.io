@@ -332,6 +332,23 @@ li code { background: var(--paper); }
 .post-tags a, .friends a, .related a { display: block; padding-block: 6px; color: var(--link); }
 .post-tags a:hover, .friends a:hover, .related a:hover { text-decoration: underline; }
 .post-tags + .article-end { margin-top: 18px; }
+.engagement:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.engagement .view-count, .engagement button { display: inline-flex; gap: 6px; align-items: center; }
+.engagement button { min-height: 44px; }
+.engagement button[aria-pressed="true"] { color: var(--link); font-weight: 600; }
+.engagement button[aria-pressed="true"] svg { fill: var(--accent); }
+.engagement button:disabled { color: var(--muted); cursor: default; }
+.engagement button[aria-busy] { cursor: progress; }
+.engagement [role="status"]:empty { display: none; }
+.engagement [role="status"] { flex-basis: 100%; color: var(--link); }
 .friends ul { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 0; margin: 8px 0; list-style: none; }
 .friends li { margin: 0; }
 .related h2, .friends h2 { font-size: 1.1em; margin-bottom: 10px; }
