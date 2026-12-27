@@ -32,6 +32,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const filters = document.querySelector('.filters');
   if (!filters) return;
 
+  const homeLink = document.querySelector('nav a[href="index.html"]');
+  const postsLink = document.querySelector('nav a[href="index.html#posts"]');
+  function updateNavigation() {
+    const atPosts = window.location.hash === '#posts';
+    homeLink.setAttribute('aria-current', atPosts ? 'false' : 'page');
+    postsLink.setAttribute('aria-current', atPosts ? 'location' : 'false');
+  }
+  updateNavigation();
+  window.addEventListener('hashchange', updateNavigation);
+
   const posts = document.querySelectorAll('.post');
   const emptyPosts = document.querySelector('#empty-posts');
   const topics = new Set(['全部', '笔记', '生活趣事']);

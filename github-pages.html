@@ -22,25 +22,32 @@
       </button>
     </nav>
   </header>
-  <main class="wrap">
+  <main class="wrap reading">
     <article>
       <a class="back" href="index.html#posts">← 全部文章</a>
       <h1>把博客安在 GitHub Pages 上</h1>
       <div class="meta"><time datetime="2026-12-27">2026-12-27</time><span class="topic">笔记</span></div>
       <p>这站的首页就是 <code>index.html</code>。访问 <a href="https://xavier-trump.github.io/">xavier-trump.github.io</a> 时，GitHub Pages 会直接把这份文件送过来；点进具体文章，其实就是切到另一个 HTML 页面。</p>
-      <h2>仓库名决定网址</h2>
+      <h2 id="repo">仓库名决定网址</h2>
       <p>在 GitHub 上建一个公开仓库，名字填 <code>用户名.github.io</code>。比如账号是 <code>octocat</code>，仓库就叫 <code>octocat.github.io</code>，主页地址是 <code>https://octocat.github.io/</code>。注意这里得填登录名，和显示昵称不是一回事。</p>
-      <h2>把首页放到根目录</h2>
+      <h2 id="publish">把首页放到根目录</h2>
       <p>在仓库根目录先建个 <code>index.html</code>，塞一句 <code>&lt;h1&gt;你好，世界！&lt;/h1&gt;</code> 用来探路。推到 <code>main</code> 分支后，打开仓库的 <strong>Settings → Pages</strong>：</p>
       <ol>
         <li>在 <strong>Build and deployment</strong> 里，把来源选成 <strong>Deploy from a branch</strong>。</li>
         <li>分支选 <code>main</code>，目录选 <code>/(root)</code>，保存。</li>
         <li>去 <strong>Actions</strong> 里盯着部署跑完，再回 Pages 设置页点 <strong>Visit site</strong> 看看能不能打开。</li>
       </ol>
-      <h2>再写一篇文章</h2>
+      <h2 id="write">再写一篇文章</h2>
       <p>这站的文章和首页平级放在同一层。要发新篇时，直接拷一份现有文章另存为 <code>next.html</code>，把页签标题、摘要、日期、分类和正文换掉；再到首页的文章列表里复制一条 <code>class="post"</code> 的链接，把 <code>href</code> 改成 <code>next.html</code>，顺手更新文案就行。</p>
       <p>首页会自动按链接里的分类生成筛选按钮。发完之后，点一下新文章的分类、再进正文读一遍，整条链路就算走通了。</p>
     </article>
+    <aside class="contents" aria-label="文章目录">
+      <img class="notebook" src="notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#repo">仓库名决定网址</a>
+      <a href="#publish">把首页放到根目录</a>
+      <a href="#write">再写一篇文章</a>
+    </aside>
   </main>
   <footer class="wrap">
     <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
