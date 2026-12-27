@@ -1,76 +1,140 @@
-"""Refresh static publication files on Windows with python -B tools/refresh.py."""
-from html import escape
+"""Build the public site, or create an isolated preview with --preview [draft.md]."""
+import argparse
 from pathlib import Path
-import re
-from urllib.parse import quote, unquote, urlsplit
+import shutil
+import subprocess
+import tempfile
+from urllib.parse import quote
 
-from bs4 import BeautifulSoup
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from cards import card, poster
-from feeds import SITE_TITLE, SITE_URL, build_feeds, load_posts, write_outputs
+from feeds import SITE_DESCRIPTION, SITE_TITLE, SITE_URL, build_feeds, write_outputs
+from manuscripts import card_name, published_articles, read_friends
 
 ROOT = Path(__file__).resolve().parents[1]
-START = '<!-- Social metadata -->'
-END = '<!-- End social metadata -->'
+TEMPLATES = Environment(
+    loader=FileSystemLoader(ROOT / 'tools' / 'templates'),
+    autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True,
+    keep_trailing_newline=True,
+)
+TEMPLATES.globals.update(site_title=SITE_TITLE, site_url=SITE_URL)
+TEMPLATES.policies['json.dumps_kwargs'] = {'ensure_ascii': False, 'sort_keys': True}
 
 
-def page_bytes(path, canonical, image, post=None):
-    source = path.read_text(encoding='utf-8')
-    page = BeautifulSoup(source, 'html.parser')
-    title = escape(post.title if post else page.title.get_text(strip=True))
-    summary = escape(page.select_one('meta[name="description"]')['content'])
-    kind = 'article' if post else 'website'
-    metadata = [
-        f'<link rel="canonical" href="{canonical}">',
-        f'<meta property="og:type" content="{kind}">',
-        f'<meta property="og:site_name" content="{SITE_TITLE}">',
-        f'<meta property="og:url" content="{canonical}">',
-        f'<meta property="og:title" content="{title}">',
-        f'<meta property="og:description" content="{summary}">',
-        f'<meta property="og:image" content="{image}">',
-        '<meta property="og:image:width" content="1200">',
-        '<meta property="og:image:height" content="630">',
-        '<meta name="twitter:card" content="summary_large_image">',
-        f'<meta name="twitter:title" content="{title}">',
-        f'<meta name="twitter:description" content="{summary}">',
-        f'<meta name="twitter:image" content="{image}">',
-    ]
-    if post:
-        metadata += [
-            f'<meta property="article:published_time" content="{post.published.isoformat()}">',
-            f'<meta property="article:modified_time" content="{post.modified.isoformat()}">',
-        ]
-        # Keep all three poster links in sync when copying an existing post.
-        poster_url = quote(path.stem) + '-poster.png'
-        source, replaced = re.subn(r'((?:href|src)=")[^"]+-poster\.png"',
-                                   lambda match: match[1] + poster_url + '"', source)
-        if replaced != 3:
-            raise ValueError(f'{path.name} 缺少海报入口、预览或下载链接')
-    if source.count(START) != 1 or source.count(END) != 1:
-        raise ValueError(f'{path.name} 缺少唯一的分享元数据标记')
-    before, rest = source.split(START)
-    _, after = rest.split(END)
-    return (before + '\n  '.join([START, *metadata, END]) + after).encode('utf-8')
+def render(name, title, description, *, post=None, **data):
+    path = '' if name == 'index' else f'{name}.html'
+    url = post.url if post else SITE_URL + path
+    image = SITE_URL + (quote(card_name(post.slug)) if post else 'blog-card.png')
+    page = TEMPLATES.get_template(f'{name}.j2').render(
+        name=name, title=title, description=description, post=post, url=url, image=image, **data,
+    )
+    return page.encode('utf-8')
+
+
+def archive_page(posts):
+    years = {}
+    search = {}
+    tags = {}
+    for post in posts:
+        years.setdefault(post.published.year, []).append(post)
+        tags.update(dict.fromkeys(post.tags))
+        fields = [post.title, post.summary, str(post.published.date()), post.category, *post.tags, post.text]
+        search[post.href] = {'text': ' '.join(fields), 'tags': post.tags}
+    return render('archive', '文章归档', '按年份浏览文章，搜索标题、正文和标签。',
+                  years=years, search=search, tags=tags)
+
+
+def related_to(post, posts):
+    def relevance(other):
+        shared = set(post.tags).intersection(other.tags)
+        return 2 * len(shared) + int(post.category == other.category)
+
+    matches = [other for other in posts if post != other and relevance(other)]
+    return sorted(matches, key=relevance, reverse=True)[:3]
+
+
+def build(posts):
+    outputs = build_feeds(ROOT, posts, archive=True)
+    outputs['blog-card.png'] = card()
+    outputs['index.html'] = render('index', SITE_TITLE, SITE_DESCRIPTION,
+                                   posts=sorted(posts, key=lambda p: not p.pinned))
+    outputs['about.html'] = render('about', '关于我', '关于 Trump X. 和这个静态博客。',
+                                   friends=read_friends(ROOT / 'friends.json'),
+                                   has_first_post=any(p.slug == 'github-pages' for p in posts))
+    outputs['archive.html'] = archive_page(posts)
+    for post in posts:
+        outputs[f'{post.slug}.html'] = render('article', post.title, post.summary, post=post,
+                                              related=related_to(post, posts))
+        outputs[card_name(post.slug)] = card(post)
+        outputs[f'{post.slug}-poster.png'] = poster(post)
+    return outputs
+
+
+def check_drafts(posts):
+    # .gitignore cannot hide a draft that Git already tracks.
+    public = {post.slug for post in posts}
+    drafts = [path for path in (ROOT / 'posts').glob('*.md') if path.stem not in public]
+    if not drafts or not (ROOT / '.git').exists():
+        return
+    result = subprocess.run(
+        ['git', 'ls-files', '-z', '--', 'posts/'], cwd=ROOT, capture_output=True,
+    )
+    if result.returncode:
+        raise ValueError('无法检查 Git 中的草稿，请检查仓库状态')
+    tracked = {ROOT / name for name in result.stdout.decode('utf-8').split('\0') if name}
+    for path in drafts:
+        if path in tracked:
+            raise ValueError(f'{path.name} 已被 Git 跟踪，请将草稿移到仓库外再预览')
 
 
 def refresh():
-    posts = load_posts(ROOT)
-    outputs = build_feeds(ROOT, posts)
-    outputs['blog-card.png'] = card()
-    for filename in ('index.html', 'about.html'):
-        canonical = SITE_URL if filename == 'index.html' else SITE_URL + filename
-        outputs[filename] = page_bytes(ROOT / filename, canonical, SITE_URL + 'blog-card.png')
-    for post in posts:
-        path = ROOT / unquote(urlsplit(post.url).path.lstrip('/'))
-        image = path.stem + '-card.png'
-        if image.lower() == 'blog-card.png':
-            image = 'blog.html-card.png'
-        outputs[image] = card(post)
-        outputs[path.stem + '-poster.png'] = poster(post)
-        outputs[path.name] = page_bytes(path, post.url, SITE_URL + quote(image), post)
+    posts = published_articles(ROOT, None)
+    check_drafts(posts)
+    outputs = build(posts)
+    # Remove only our own generated pages and their paired sharing assets.
+    marker = b'<meta name="generator" content="Trump X. / Markdown">'
+    pages = {ROOT / name for name in outputs if name.endswith('.html')}
+    for path in ROOT.glob('*.html'):
+        if path.name in {'index.html', 'archive.html', 'about.html'}:
+            continue
+        if marker not in path.read_bytes():
+            if path in pages:
+                raise ValueError(f'{path.name} 是已有的手写页面，请为文章另选文件名')
+            continue
+        if path in pages:
+            continue
+        outputs[path.name] = None
+        outputs[card_name(path.stem)] = None
+        outputs[f'{path.stem}-poster.png'] = None
+    # New, unpublished manuscripts in posts/ stay out of ordinary git add operations.
+    tracked = ['# Generated by tools/refresh.py', '*.md', *(f'!{p.slug}.md' for p in posts)]
+    outputs['posts/.gitignore'] = ('\n'.join(tracked) + '\n').encode('utf-8')
     write_outputs(ROOT, outputs)
-    print(f'已更新 {len(posts)} 篇文章的分享素材、订阅源及网站地图。')
+    print(f'已生成 {len(posts)} 篇文章、首页、归档、订阅及分享素材。')
+
+
+def preview(draft):
+    posts = published_articles(ROOT, draft)
+    outputs = build(posts)
+    destination = Path(tempfile.mkdtemp(prefix='blog-preview-', dir=ROOT.parent))
+    for asset in ROOT.iterdir():
+        if asset.suffix.lower() in {'.css', '.js', '.svg', '.png', '.jpg', '.webp', '.woff2', '.txt'}:
+            if asset.name not in outputs and not asset.name.endswith(('-poster.png', '-card.png')):
+                shutil.copyfile(asset, destination / asset.name)
+    write_outputs(destination, outputs)
+    print(destination / (draft.stem + '.html' if draft else 'index.html'))
 
 
 if __name__ == '__main__':
-    refresh()
+    parser = argparse.ArgumentParser(description='生成博客和分享素材')
+    parser.add_argument('--preview', nargs='?', const='', metavar='DRAFT.md',
+                        help='在仓库外预览，可指定一份草稿')
+    args = parser.parse_args()
+    try:
+        if args.preview is None:
+            refresh()
+        else:
+            preview(Path(args.preview) if args.preview else None)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))

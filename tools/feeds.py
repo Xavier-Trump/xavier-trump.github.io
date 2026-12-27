@@ -256,10 +256,12 @@ def _build_rss(
     return _xml_bytes(rss)
 
 
-def _build_sitemap(posts: list[Post]) -> bytes:
+def _build_sitemap(posts: list[Post], archive: bool) -> bytes:
     urlset = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
     latest = max((post.modified for post in posts), default=None)
     entries = [(SITE_URL, latest)]
+    if archive:
+        entries.append((urljoin(SITE_URL, "archive.html"), latest))
     entries.extend((post.url, post.modified) for post in posts)
     entries.append((urljoin(SITE_URL, "about.html"), None))
 
@@ -280,17 +282,18 @@ def _build_robots() -> bytes:
     return f"User-agent: *\nAllow: /\n\nSitemap: {sitemap_url}\n".encode()
 
 
-def build_feeds(root: Path, posts: list[Post]) -> dict[str, bytes]:
+def build_feeds(root: Path, posts: list[Post], *, archive: bool | None = None) -> dict[str, bytes]:
     root = Path(root).resolve()
-    index = _load_html(root / "index.html")
-    _load_html(root / "about.html")
-
-    title_node = index.find("title")
-    title = _text(title_node) if title_node else SITE_TITLE
-    description = _description(index, required=False) or SITE_DESCRIPTION
+    if archive is None:
+        archive = (root / "archive.html").is_file()
+    title, description = SITE_TITLE, SITE_DESCRIPTION
+    if (root / "index.html").is_file():
+        index = _load_html(root / "index.html")
+        title = _text(index.find("title")) or SITE_TITLE
+        description = _description(index, required=False) or SITE_DESCRIPTION
     return {
-        "rss.xml": _build_rss(posts, title or SITE_TITLE, description),
-        "sitemap.xml": _build_sitemap(posts),
+        "rss.xml": _build_rss(posts, title, description),
+        "sitemap.xml": _build_sitemap(posts, archive),
         "robots.txt": _build_robots(),
     }
 
@@ -311,7 +314,8 @@ def _stage_bytes(directory: Path, name: str, content: bytes) -> Path:
     return temporary_path
 
 
-def write_outputs(root: Path, outputs: dict[str, bytes]) -> None:
+def write_outputs(root: Path, outputs: dict[str, bytes | None]) -> None:
+    """Stage a complete build. A None value retires an obsolete generated file."""
     root = Path(root).resolve()
     targets = {
         root / name: content
@@ -332,12 +336,16 @@ def write_outputs(root: Path, outputs: dict[str, bytes]) -> None:
     staged: dict[Path, Path] = {}
     try:
         for target, content in changed.items():
-            staged[target] = _stage_bytes(root, target.name, content)
+            if content is not None:
+                staged[target] = _stage_bytes(root, target.name, content)
 
         replaced: list[Path] = []
         try:
-            for target, temporary_path in staged.items():
-                os.replace(temporary_path, target)
+            for target, content in changed.items():
+                if content is None:
+                    target.unlink()
+                else:
+                    os.replace(staged[target], target)
                 replaced.append(target)
         except BaseException:
             for target in reversed(replaced):

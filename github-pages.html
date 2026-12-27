@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>把博客安在 GitHub Pages 上 · Trump X.'s Blog</title>
+  <title>把博客安在 GitHub Pages 上 · Trump X.&#39;s Blog</title>
   <meta name="description" content="从建仓库到第一次上线，把这站跑通的过程记下来。">
-  <!-- Social metadata -->
   <link rel="canonical" href="https://xavier-trump.github.io/github-pages.html">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Trump X.'s Blog">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
   <meta property="og:url" content="https://xavier-trump.github.io/github-pages.html">
   <meta property="og:title" content="把博客安在 GitHub Pages 上">
   <meta property="og:description" content="从建仓库到第一次上线，把这站跑通的过程记下来。">
@@ -19,10 +18,10 @@
   <meta name="twitter:title" content="把博客安在 GitHub Pages 上">
   <meta name="twitter:description" content="从建仓库到第一次上线，把这站跑通的过程记下来。">
   <meta name="twitter:image" content="https://xavier-trump.github.io/github-pages-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
   <meta property="article:published_time" content="2026-12-27T00:00:00+08:00">
   <meta property="article:modified_time" content="2026-12-27T00:00:00+08:00">
-  <!-- End social metadata -->
-  <link rel="alternate" type="application/rss+xml" title="Trump X.'s Blog" href="https://xavier-trump.github.io/rss.xml">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://xavier-trump.github.io/rss.xml">
   <link rel="icon" href="dog.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="blog.js"></script>
@@ -63,18 +62,22 @@
       <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
       <div class="prose">
         <p>这站的首页就是 <code>index.html</code>。访问 <a href="https://xavier-trump.github.io/">xavier-trump.github.io</a> 时，GitHub Pages 会直接把这份文件送过来；点进具体文章，其实就是切到另一个 HTML 页面。</p>
-        <h2 id="repo"><a href="#repo">仓库名决定网址</a></h2>
-        <p>在 GitHub 上建一个公开仓库，名字填 <code>用户名.github.io</code>。比如账号是 <code>octocat</code>，仓库就叫 <code>octocat.github.io</code>，主页地址是 <code>https://octocat.github.io/</code>。注意这里得填登录名，和显示昵称不是一回事。</p>
-        <h2 id="publish"><a href="#publish">把首页放到根目录</a></h2>
-        <p>在仓库根目录先建个 <code>index.html</code>，塞一句 <code>&lt;h1&gt;你好，世界！&lt;/h1&gt;</code> 用来探路。推到 <code>main</code> 分支后，打开仓库的 <strong>Settings → Pages</strong>：</p>
-        <ol>
-          <li>在 <strong>Build and deployment</strong> 里，把来源选成 <strong>Deploy from a branch</strong>。</li>
-          <li>分支选 <code>main</code>，目录选 <code>/(root)</code>，保存。</li>
-          <li>去 <strong>Actions</strong> 里盯着部署跑完，再回 Pages 设置页点 <strong>Visit site</strong> 看看能不能打开。</li>
-        </ol>
-        <h2 id="write"><a href="#write">再写一篇文章</a></h2>
-        <p>这站的文章和首页平级放在同一层。要发新篇时，直接拷一份现有文章另存为 <code>next.html</code>，把页签标题、摘要、日期、分类和正文换掉；再到首页的文章列表里复制一条 <code>class="post"</code> 的链接，把 <code>href</code> 改成 <code>next.html</code>，顺手更新文案就行。</p>
-        <p>首页会自动按链接里的分类生成筛选按钮。发完之后，点一下新文章的分类、再进正文读一遍，整条链路就算走通了。</p>
+<h2 id="repo"><a href="#repo">仓库名决定网址</a></h2>
+<p>在 GitHub 上建一个公开仓库，名字填 <code>用户名.github.io</code>。比如账号是 <code>octocat</code>，仓库就叫 <code>octocat.github.io</code>，主页地址是 <code>https://octocat.github.io/</code>。注意这里得填登录名，和显示昵称不是一回事。</p>
+<h2 id="publish"><a href="#publish">把首页放到根目录</a></h2>
+<p>在仓库根目录先建个 <code>index.html</code>，塞一句 <code>&lt;h1&gt;你好，世界！&lt;/h1&gt;</code> 用来探路。推到 <code>main</code> 分支后，打开仓库的 <strong>Settings → Pages</strong>：</p>
+<ol>
+<li>在 <strong>Build and deployment</strong> 里，把来源选成 <strong>Deploy from a branch</strong>。</li>
+<li>分支选 <code>main</code>，目录选 <code>/(root)</code>，保存。</li>
+<li>去 <strong>Actions</strong> 里盯着部署跑完，再回 Pages 设置页点 <strong>Visit site</strong> 看看能不能打开。</li>
+</ol>
+<h2 id="write"><a href="#write">再写一篇文章</a></h2>
+<p>这站的文章和首页平级放在同一层。要发新篇时，直接拷一份现有文章另存为 <code>next.html</code>，把页签标题、摘要、日期、分类和正文换掉；再到首页的文章列表里复制一条 <code>class="post"</code> 的链接，把 <code>href</code> 改成 <code>next.html</code>，顺手更新文案就行。</p>
+<p>首页会自动按链接里的分类生成筛选按钮。发完之后，点一下新文章的分类、再进正文读一遍，整条链路就算走通了。</p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=GitHub%20Pages">#GitHub Pages</a>
+        <a href="archive.html?tag=%E5%BB%BA%E7%AB%99">#建站</a>
       </div>
       <div class="article-end">
         <span>最后更新 <time class="updated" datetime="2026-12-27">2026-12-27</time></span>
@@ -97,14 +100,6 @@
       <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
     </aside>
   </main>
-  <footer class="wrap">
-    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
-    <div class="site-links">
-      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
-      <a href="sitemap.xml">网站地图</a>
-      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-    </div>
-  </footer>
   <dialog id="poster" aria-labelledby="poster-heading">
     <form method="dialog">
       <h2 id="poster-heading">分享海报</h2>
@@ -113,6 +108,14 @@
     <img src="github-pages-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
     <a class="action" download href="github-pages-poster.png">保存海报</a>
   </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
   <dialog id="subscribe" aria-labelledby="subscribe-heading">
     <form method="dialog">
       <h2 id="subscribe-heading">订阅博客</h2>

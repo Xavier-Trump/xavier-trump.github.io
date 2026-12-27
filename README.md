@@ -16,6 +16,7 @@
 <p align="center">
   <a href="https://xavier-trump.github.io/">博客首页</a> ·
   <a href="https://xavier-trump.github.io/index.html#posts">最新文章</a> ·
+  <a href="https://xavier-trump.github.io/archive.html">归档与搜索</a> ·
   <a href="https://xavier-trump.github.io/about.html">关于我</a> ·
   <a href="COPYRIGHT.md">版权声明</a>
 </p>

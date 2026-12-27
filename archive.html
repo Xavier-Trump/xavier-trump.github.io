@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文章归档 · Trump X.&#39;s Blog</title>
+  <meta name="description" content="按年份浏览文章，搜索标题、正文和标签。">
+  <link rel="canonical" href="https://xavier-trump.github.io/archive.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://xavier-trump.github.io/archive.html">
+  <meta property="og:title" content="文章归档">
+  <meta property="og:description" content="按年份浏览文章，搜索标题、正文和标签。">
+  <meta property="og:image" content="https://xavier-trump.github.io/blog-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="文章归档">
+  <meta name="twitter:description" content="按年份浏览文章，搜索标题、正文和标签。">
+  <meta name="twitter:image" content="https://xavier-trump.github.io/blog-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://xavier-trump.github.io/rss.xml">
+  <link rel="icon" href="dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="blog.js"></script>
+  <script defer src="share.js"></script>
+  <script defer src="archive.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="index.html"><img src="dog.svg" alt="" width="42" height="42">Trump X.<span>'s Blog</span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#posts" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main class="wrap archive">
+    <div class="archive-intro">
+      <h1><img class="notebook" src="notebook.webp" width="480" height="270" alt=""><span>文章归档</span></h1>
+      <form id="archive-search" role="search" hidden>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" name="q" type="search" aria-label="搜索文章" placeholder="搜索标题、正文或标签">
+        <button type="reset">清空</button>
+      </form>
+    </div>
+    <div id="archive-tags" class="tag-filters" role="group" aria-label="按标签筛选" hidden>
+      <button data-tag="">全部</button>
+      <button data-tag="GitHub Pages">GitHub Pages</button>
+      <button data-tag="建站">建站</button>
+    </div>
+    <p id="archive-status" role="status"></p>
+    <section class="archive-year">
+      <h2>2026</h2>
+      <div>
+        <a class="archive-entry" href="github-pages.html">
+          <time datetime="2026-12-27">12-27</time>
+          <span>把博客安在 GitHub Pages 上</span>
+          <span class="archive-topic">笔记</span>
+        </a>
+      </div>
+    </section>
+    <script type="application/json" id="search-index">{"github-pages.html": {"tags": ["GitHub Pages", "建站"], "text": "把博客安在 GitHub Pages 上 从建仓库到第一次上线，把这站跑通的过程记下来。 2026-12-27 笔记 GitHub Pages 建站 这站的首页就是 index.html 。访问 xavier-trump.github.io 时，GitHub Pages 会直接把这份文件送过来；点进具体文章，其实就是切到另一个 HTML 页面。 仓库名决定网址 在 GitHub 上建一个公开仓库，名字填 用户名.github.io 。比如账号是 octocat ，仓库就叫 octocat.github.io ，主页地址是 https://octocat.github.io/ 。注意这里得填登录名，和显示昵称不是一回事。 把首页放到根目录 在仓库根目录先建个 index.html ，塞一句 \u003ch1\u003e你好，世界！\u003c/h1\u003e 用来探路。推到 main 分支后，打开仓库的 Settings → Pages ： 在 Build and deployment 里，把来源选成 Deploy from a branch 。 分支选 main ，目录选 /(root) ，保存。 去 Actions 里盯着部署跑完，再回 Pages 设置页点 Visit site 看看能不能打开。 再写一篇文章 这站的文章和首页平级放在同一层。要发新篇时，直接拷一份现有文章另存为 next.html ，把页签标题、摘要、日期、分类和正文换掉；再到首页的文章列表里复制一条 class=\"post\" 的链接，把 href 改成 next.html ，顺手更新文案就行。 首页会自动按链接里的分类生成筛选按钮。发完之后，点一下新文章的分类、再进正文读一遍，整条链路就算走通了。"}}</script>
+  </main>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://xavier-trump.github.io/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>
