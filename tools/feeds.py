@@ -18,6 +18,7 @@ SITE_URL = "https://xavier-trump.github.io/"
 SITE_HOST = urlparse(SITE_URL).hostname
 SITE_TITLE = "Trump X.'s Blog"
 SITE_DESCRIPTION = "随手发点想发的东西。"
+EN_DESCRIPTION = "I write about whatever’s on my mind."
 AUTHOR = "Trump X."
 TIMEZONE = timezone(timedelta(hours=8))
 ATOM_NAMESPACE = "http://www.w3.org/2005/Atom"
@@ -91,12 +92,13 @@ def _description(soup: BeautifulSoup, *, required: bool = True) -> str:
     return ""
 
 
-def _article_filename(href: str) -> str | None:
+def _article_filename(href: str, *, base_url: str | None = None) -> str | None:
     href = href.strip()
     if not href or href.startswith("#"):
         return None
 
-    parsed = urlparse(urljoin(SITE_URL, href))
+    base_url = base_url or SITE_URL
+    parsed = urlparse(urljoin(base_url, href))
     if parsed.scheme not in {"http", "https"} or parsed.hostname != SITE_HOST:
         return None
 
@@ -104,10 +106,11 @@ def _article_filename(href: str) -> str | None:
     if "\\" in path:
         return None
     parts = PurePosixPath(posixpath.normpath(path)).parts
-    if len(parts) != 2 or parts[0] != "/":
+    base_parts = PurePosixPath(urlparse(base_url).path).parts
+    if len(parts) != len(base_parts) + 1 or parts[:-1] != base_parts:
         return None
 
-    filename = parts[1]
+    filename = parts[-1]
     if not filename.endswith(".html") or filename.startswith("."):
         return None
     if filename in {"index.html", "about.html"}:
@@ -115,7 +118,12 @@ def _article_filename(href: str) -> str | None:
     return filename
 
 
-def _read_post(root: Path, filename: str) -> Post:
+def _read_post(
+    root: Path,
+    filename: str,
+    *,
+    base_url: str | None = None,
+) -> Post:
     soup = _load_html(root / filename)
     article = _require(soup.select_one("article"), f"{filename} 缺少 article")
 
@@ -154,7 +162,7 @@ def _read_post(root: Path, filename: str) -> Post:
     if not category:
         raise ValueError(f"{filename} 缺少 .topic 分类")
 
-    url = urljoin(SITE_URL, quote(filename, safe="-._~"))
+    url = urljoin(base_url or SITE_URL, quote(filename, safe="-._~"))
     published = _parse_datetime(
         published_node["datetime"],
         f"{filename} 发表时间",
@@ -169,15 +177,30 @@ def _read_post(root: Path, filename: str) -> Post:
     )
 
 
-def _collect_posts(root: Path, index: BeautifulSoup) -> list[Post]:
+def _collect_posts(
+    root: Path,
+    index: BeautifulSoup,
+    *,
+    directory: Path | None = None,
+    base_url: str | None = None,
+) -> list[Post]:
+    directory = directory or Path()
+    base_url = base_url or SITE_URL
     posts_by_url: dict[str, Post] = {}
     for link in index.select(".post[href]"):
-        filename = _article_filename(link.get("href") or "")
+        filename = _article_filename(
+            link.get("href") or "",
+            base_url=base_url,
+        )
         if filename is None:
             continue
-        url = urljoin(SITE_URL, quote(filename, safe="-._~"))
+        url = urljoin(base_url, quote(filename, safe="-._~"))
         if url not in posts_by_url:
-            posts_by_url[url] = _read_post(root, filename)
+            posts_by_url[url] = _read_post(
+                root / directory,
+                filename,
+                base_url=base_url,
+            )
 
     posts = sorted(posts_by_url.values(), key=lambda post: post.url)
     posts.sort(key=lambda post: post.published, reverse=True)
@@ -216,17 +239,21 @@ def _build_rss(
     posts: list[Post],
     title: str,
     description: str,
+    *,
+    link: str | None = None,
+    language: str = "zh-CN",
 ) -> bytes:
+    link = link or SITE_URL
     rss = ET.Element("rss", {"version": "2.0"})
     channel = _add(rss, "channel")
     _add(channel, "title", title)
-    _add(channel, "link", SITE_URL)
+    _add(channel, "link", link)
     _add(channel, "description", description)
-    _add(channel, "language", "zh-CN")
+    _add(channel, "language", language)
     _add(
         channel,
         f"{{{ATOM_NAMESPACE}}}link",
-        href=urljoin(SITE_URL, "rss.xml"),
+        href=urljoin(link, "rss.xml"),
         rel="self",
         type="application/rss+xml",
     )
@@ -256,14 +283,21 @@ def _build_rss(
     return _xml_bytes(rss)
 
 
-def _build_sitemap(posts: list[Post], archive: bool) -> bytes:
-    urlset = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
+def _sitemap_entries(base, posts, archive):
     latest = max((post.modified for post in posts), default=None)
-    entries = [(SITE_URL, latest)]
+    yield base, latest
     if archive:
-        entries.append((urljoin(SITE_URL, "archive.html"), latest))
-    entries.extend((post.url, post.modified) for post in posts)
-    entries.append((urljoin(SITE_URL, "about.html"), None))
+        yield urljoin(base, "archive.html"), latest
+    for post in posts:
+        yield post.url, post.modified
+    yield urljoin(base, "about.html"), None
+
+
+def _build_sitemap(posts, archive, translations=None, *, english_archive=None) -> bytes:
+    urlset = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
+    entries = list(_sitemap_entries(SITE_URL, posts, archive))
+    if translations is not None:
+        entries.extend(_sitemap_entries(urljoin(SITE_URL, "en/"), translations, english_archive))
 
     for location, modified in entries:
         entry = _add(urlset, f"{{{SITEMAP_NAMESPACE}}}url")
@@ -282,20 +316,58 @@ def _build_robots() -> bytes:
     return f"User-agent: *\nAllow: /\n\nSitemap: {sitemap_url}\n".encode()
 
 
-def build_feeds(root: Path, posts: list[Post], *, archive: bool | None = None) -> dict[str, bytes]:
+def build_feeds(
+    root: Path,
+    posts: list[Post],
+    *,
+    archive: bool | None = None,
+    translations: list[Post] | None = None,
+) -> dict[str, bytes]:
     root = Path(root).resolve()
+    english_path = root / "en/index.html"
+    english_index = _load_html(english_path) if english_path.is_file() else None
+    if translations is None and english_index is not None:
+        translations = _collect_posts(
+            root,
+            english_index,
+            directory=Path("en"),
+            base_url=urljoin(SITE_URL, "en/"),
+        )
+
     if archive is None:
-        archive = (root / "archive.html").is_file()
+        chinese_archive = (root / "archive.html").is_file()
+        english_archive = (root / "en/archive.html").is_file()
+    else:
+        chinese_archive = archive
+        english_archive = archive
+
     title, description = SITE_TITLE, SITE_DESCRIPTION
     if (root / "index.html").is_file():
         index = _load_html(root / "index.html")
         title = _text(index.find("title")) or SITE_TITLE
         description = _description(index, required=False) or SITE_DESCRIPTION
-    return {
+    outputs = {
         "rss.xml": _build_rss(posts, title, description),
-        "sitemap.xml": _build_sitemap(posts, archive),
+        "sitemap.xml": _build_sitemap(
+            posts,
+            chinese_archive,
+            translations,
+            english_archive=english_archive,
+        ),
         "robots.txt": _build_robots(),
     }
+    if translations is not None:
+        english_title = (
+            _text(english_index.find("title")) if english_index is not None else ""
+        ) or SITE_TITLE
+        outputs["en/rss.xml"] = _build_rss(
+            translations,
+            english_title,
+            EN_DESCRIPTION,
+            link=urljoin(SITE_URL, "en/"),
+            language="en",
+        )
+    return outputs
 
 
 def _stage_bytes(directory: Path, name: str, content: bytes) -> Path:
@@ -337,7 +409,12 @@ def write_outputs(root: Path, outputs: dict[str, bytes | None]) -> None:
     try:
         for target, content in changed.items():
             if content is not None:
-                staged[target] = _stage_bytes(root, target.name, content)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                staged[target] = _stage_bytes(
+                    target.parent,
+                    target.name,
+                    content,
+                )
 
         replaced: list[Path] = []
         try:
@@ -353,7 +430,7 @@ def write_outputs(root: Path, outputs: dict[str, bytes | None]) -> None:
                 if original is None:
                     target.unlink(missing_ok=True)
                     continue
-                rollback = _stage_bytes(root, target.name, original)
+                rollback = _stage_bytes(target.parent, target.name, original)
                 try:
                     os.replace(rollback, target)
                 finally:
@@ -375,11 +452,15 @@ def generate(root: Path) -> dict[str, bytes]:
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
     try:
-        generate(root)
+        outputs = generate(root)
     except (OSError, ValueError) as exc:
         print(f"feeds: {exc}", file=sys.stderr)
         return 1
-    print("已生成 rss.xml、sitemap.xml 和 robots.txt。")
+    names = ["rss.xml"]
+    if "en/rss.xml" in outputs:
+        names.append("en/rss.xml")
+    names.extend(["sitemap.xml", "robots.txt"])
+    print(f"已生成 {'、'.join(names)}。")
     return 0
 
 

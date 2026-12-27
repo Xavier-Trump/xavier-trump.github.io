@@ -8,6 +8,7 @@ import qrcode
 import resvg_py
 
 from feeds import AUTHOR, SITE_HOST, SITE_TITLE, Post
+from labels import date_label
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = '#fcfcfc'
@@ -22,9 +23,11 @@ def png(sheet):
     return data.getvalue()
 
 
-def font(size, *, bold=False, serif=False):
+def font(size, *, bold=False, serif=False, latin=False):
     if serif:
         return ImageFont.truetype('georgiab.ttf', size)
+    if latin:
+        return ImageFont.truetype('arialbd.ttf' if bold else 'arial.ttf', size)
     return ImageFont.truetype('msyhbd.ttc' if bold else 'msyh.ttc', size)
 
 
@@ -65,10 +68,40 @@ def lines_for(text, width, face):
         yield line
 
 
-def lettering(draw, text, x, y, width, sizes, rows, *, title=False):
+def balanced_lines_for(text, width, face, rows):
+    words = text.split()
+    if not words or any(face.getlength(word) > width for word in words):
+        return list(lines_for(text, width, face))
+    states = [{0: (0, 0)}]
+    for _ in range(rows):
+        following = {}
+        for start, (cost, _) in states[-1].items():
+            for end in range(start + 1, len(words) + 1):
+                line_width = face.getlength(' '.join(words[start:end]))
+                if line_width > width:
+                    break
+                slack = width - line_width
+                candidate = cost + slack * slack
+                if end not in following or candidate < following[end][0]:
+                    following[end] = (candidate, start)
+        states.append(following)
+    for line_count in range(1, rows + 1):
+        if len(words) not in states[line_count]:
+            continue
+        lines = []
+        end = len(words)
+        for count in range(line_count, 0, -1):
+            start = states[count][end][1]
+            lines.append(' '.join(words[start:end]))
+            end = start
+        return lines[::-1]
+    return list(lines_for(text, width, face))
+
+
+def lettering(draw, text, x, y, width, sizes, rows, *, title=False, english=False):
     for size in sizes:
-        face = font(size, bold=title)
-        lines = list(lines_for(text, width, face))
+        face = font(size, bold=title, latin=english)
+        lines = balanced_lines_for(text, width, face, rows) if english else list(lines_for(text, width, face))
         orphan = len(lines) > 1 and len(lines[-1]) == 1 and size > 40
         if not orphan and len(lines) <= rows and all(face.getlength(line) <= width for line in lines):
             break
@@ -87,30 +120,31 @@ def lettering(draw, text, x, y, width, sizes, rows, *, title=False):
     return y
 
 
-def card(post: Post | None = None):
+def card(post: Post | None = None, *, english: bool = False):
     sheet = Image.new('RGB', (1200, 630), PAPER)
     draw = letterhead(sheet, 60, 48)
     illustration(sheet, 606, 160, 575)
     if post:
-        draw.text((65, 195), post.category, font=font(30), fill='#a53212', anchor='lt')
-        lettering(draw, post.title, 60, 265, 540, range(64, 25, -2), 3, title=True)
+        draw.text((65, 195), post.category, font=font(30, latin=english), fill='#a53212', anchor='lt')
+        lettering(draw, post.title, 60, 265, 540, range(64, 25, -2), 3, title=True, english=english)
     else:
-        lettering(draw, '嗨，我是', 60, 210, 520, [52], 1)
+        greeting = 'Hi, I’m' if english else '嗨，我是'
+        lettering(draw, greeting, 60, 210, 520, [52], 1, english=english)
         draw.line((65, 402, 525, 384), MARKER, width=22)
         draw.text((60, 310), AUTHOR, font=font(98, serif=True), fill=INK, anchor='lt')
     draw.text((65, 537), SITE_HOST, font=font(31), fill=BODY, anchor='lt')
     return png(sheet)
 
 
-def poster(post: Post):
+def poster(post: Post, *, english: bool = False):
     sheet = Image.new('RGB', (1080, 1440), PAPER)
     draw = letterhead(sheet, 72, 60)
     draw.line((72, 182, 1008, 182), '#dcd8ce', 2)
-    date = post.published.date().isoformat()
-    draw.text((75, 244), f'{post.category}    /    {date}', font=font(32), fill='#a53212', anchor='lt')
+    date = date_label(post.published, english=english)
+    draw.text((75, 244), f'{post.category}    /    {date}', font=font(32, latin=english), fill='#a53212', anchor='lt')
     illustration(sheet, 62, 655, 956)
-    bottom = lettering(draw, post.title, 72, 316, 930, range(90, 29, -2), 2, title=True)
-    lettering(draw, post.summary, 76, bottom + 24, 926, [40, 36, 32], 2)
+    bottom = lettering(draw, post.title, 72, 316, 930, range(90, 29, -2), 2, title=True, english=english)
+    lettering(draw, post.summary, 76, bottom + 24, 926, [40, 36, 32], 2, english=english)
     draw.line((72, 1178, 1008, 1178), '#dcd8ce', 2)
     draw.text((74, 1240), AUTHOR, font=font(52, serif=True), fill=INK, anchor='lt')
     draw.text((76, 1330), SITE_HOST, font=font(31), fill=BODY, anchor='lt')
@@ -122,5 +156,6 @@ def poster(post: Post):
     if code.width > 240:
         raise ValueError('海报二维码过大，请缩短文章网址')
     sheet.paste(code, (1024 - code.width, 1306 - code.height // 2))
-    draw.text((1000 - code.width, 1306), '扫码读原文', font=font(27), fill=BODY, anchor='rm')
+    prompt = 'Scan to read' if english else '扫码读原文'
+    draw.text((1000 - code.width, 1306), prompt, font=font(27, latin=english), fill=BODY, anchor='rm')
     return png(sheet)

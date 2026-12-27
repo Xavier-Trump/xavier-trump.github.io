@@ -1,5 +1,6 @@
 """Build the public site, or create an isolated preview with --preview [draft.md]."""
 import argparse
+from functools import partial
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,8 +10,9 @@ from urllib.parse import quote
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from cards import card, poster
-from feeds import SITE_DESCRIPTION, SITE_TITLE, SITE_URL, build_feeds, write_outputs
-from manuscripts import card_name, published_articles, read_friends
+from feeds import SITE_TITLE, SITE_URL, build_feeds, write_outputs
+from labels import CATEGORIES, date_label, labels
+from manuscripts import card_name, published_articles, read_friends, translations
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = Environment(
@@ -18,31 +20,28 @@ TEMPLATES = Environment(
     autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True,
     keep_trailing_newline=True,
 )
-TEMPLATES.globals.update(site_title=SITE_TITLE, site_url=SITE_URL)
+TEMPLATES.globals.update(site_title=SITE_TITLE)
 TEMPLATES.policies['json.dumps_kwargs'] = {'ensure_ascii': False, 'sort_keys': True}
 
 
-def render(name, title, description, *, post=None, **data):
-    path = '' if name == 'index' else f'{name}.html'
-    url = post.url if post else SITE_URL + path
-    image = SITE_URL + (quote(card_name(post.slug)) if post else 'blog-card.png')
-    page = TEMPLATES.get_template(f'{name}.j2').render(
-        name=name, title=title, description=description, post=post, url=url, image=image, **data,
-    )
-    return page.encode('utf-8')
-
-
-def archive_page(posts):
+def archive_data(posts, other, english):
     years = {}
     search = {}
     tags = {}
     for post in posts:
         years.setdefault(post.published.year, []).append(post)
-        tags.update(dict.fromkeys(post.tags))
+        for tag in post.tags:
+            tags.setdefault(tag, '')
+        partner = other.get(post.slug)
+        if partner:
+            tags.update(zip(post.tags, partner.tags))
         fields = [post.title, post.summary, str(post.published.date()), post.category, *post.tags, post.text]
         search[post.href] = {'text': ' '.join(fields), 'tags': post.tags}
-    return render('archive', '文章归档', '按年份浏览文章，搜索标题、正文和标签。',
-                  years=years, search=search, tags=tags)
+    missing = {}
+    if english:
+        available = {post.slug for post in posts}
+        missing = {slug: '../' + post.href for slug, post in other.items() if slug not in available}
+    return dict(years=years, search=search, tags=tags, missing=missing)
 
 
 def related_to(post, posts):
@@ -54,27 +53,65 @@ def related_to(post, posts):
     return sorted(matches, key=relevance, reverse=True)[:3]
 
 
-def build(posts):
-    outputs = build_feeds(ROOT, posts, archive=True)
-    outputs['blog-card.png'] = card()
-    outputs['index.html'] = render('index', SITE_TITLE, SITE_DESCRIPTION,
-                                   posts=sorted(posts, key=lambda p: not p.pinned))
-    outputs['about.html'] = render('about', '关于我', '关于 Trump X. 和这个静态博客。',
-                                   friends=read_friends(ROOT / 'friends.json'),
-                                   has_first_post=any(p.slug == 'github-pages' for p in posts))
-    outputs['archive.html'] = archive_page(posts)
+def build_language(posts, other_posts, *, english):
+    prefix = 'en/' if english else ''
+    target = '../' if english else 'en/'
+    other = {p.slug: p for p in other_posts}
+    t = labels(english)
+    outputs = {}
+
+    def render(name, title, description, *, post=None, **data):
+        filename = f'{post.slug if post else name}.html'
+        path = '' if name == 'index' else quote(filename)
+        partner = other.get(post.slug) if post else None
+        switch_url = target + quote(filename)
+        alternates = {'zh-CN': SITE_URL + path}
+        if not post or partner:
+            alternates['en'] = SITE_URL + 'en/' + path
+        else:
+            switch_url = 'en/archive.html?from=' + quote(post.slug)
+        alternates['x-default'] = alternates['zh-CN']
+        image = quote(card_name(post.slug)) if post else 'blog-card.png'
+        page = TEMPLATES.get_template(f'{name}.j2').render(
+            name=name, title=title, description=description, post=post, t=t, english=english,
+            lang='en' if english else 'zh-CN', assets='../' if english else '',
+            site_url=SITE_URL + prefix, url=SITE_URL + prefix + path, image=SITE_URL + prefix + image,
+            switch_url=switch_url, alternates=alternates,
+            anchors=[anchor for anchor, _ in partner.headings] if partner else [],
+            date_label=partial(date_label, english=english), **data,
+        )
+        outputs[prefix + filename] = page.encode('utf-8')
+
+    topics = [(en.lower(), en if english else zh) for zh, en in CATEGORIES.items()]
+    render('index', SITE_TITLE, t.intro, topics=topics,
+           posts=sorted(posts, key=lambda p: not p.pinned))
+    render('about', t.about_title, t.about_intro, friends=read_friends(ROOT / 'friends.json'),
+           has_first_post=any(p.slug == 'github-pages' for p in posts))
+    render('archive', t.archive, t.archive_intro, **archive_data(posts, other, english))
+    outputs[prefix + 'blog-card.png'] = card(english=english)
     for post in posts:
-        outputs[f'{post.slug}.html'] = render('article', post.title, post.summary, post=post,
-                                              related=related_to(post, posts))
-        outputs[card_name(post.slug)] = card(post)
-        outputs[f'{post.slug}-poster.png'] = poster(post)
+        original = other[post.slug] if english else post
+        outdated = post.modified < original.modified
+        if outdated:
+            print(f'译文待复核：posts/en/{post.slug}.md')
+        render('article', post.title, post.summary, post=post, outdated=outdated,
+               is_note=original.category == '笔记', related=related_to(post, posts))
+        outputs[prefix + card_name(post.slug)] = card(post, english=english)
+        outputs[f'{prefix}{post.slug}-poster.png'] = poster(post, english=english)
     return outputs
 
 
-def check_drafts(posts):
+def build(posts, translated):
+    outputs = build_feeds(ROOT, posts, archive=True, translations=translated)
+    outputs.update(build_language(posts, translated, english=False))
+    outputs.update(build_language(translated, posts, english=True))
+    return outputs
+
+
+def check_drafts(public):
     # .gitignore cannot hide a draft that Git already tracks.
-    public = {post.slug for post in posts}
-    drafts = [path for path in (ROOT / 'posts').glob('*.md') if path.stem not in public]
+    sources = {ROOT / 'posts' / path for path in public}
+    drafts = [path for path in (ROOT / 'posts').rglob('*.md') if path not in sources]
     if not drafts or not (ROOT / '.git').exists():
         return
     result = subprocess.run(
@@ -90,51 +127,58 @@ def check_drafts(posts):
 
 def refresh():
     posts = published_articles(ROOT, None)
-    check_drafts(posts)
-    outputs = build(posts)
-    # Remove only our own generated pages and their paired sharing assets.
+    translated = translations(ROOT, posts)
+    public = [f'{p.slug}.md' for p in posts] + [f'en/{p.slug}.md' for p in translated]
+    check_drafts(public)
+    outputs = build(posts, translated)
+    # Retire only pages marked by our generator, in the language that lost its source.
     marker = b'<meta name="generator" content="Trump X. / Markdown">'
     pages = {ROOT / name for name in outputs if name.endswith('.html')}
-    for path in ROOT.glob('*.html'):
-        if path.name in {'index.html', 'archive.html', 'about.html'}:
-            continue
-        if marker not in path.read_bytes():
-            if path in pages:
-                raise ValueError(f'{path.name} 是已有的手写页面，请为文章另选文件名')
-            continue
-        if path in pages:
-            continue
-        outputs[path.name] = None
-        outputs[card_name(path.stem)] = None
-        outputs[f'{path.stem}-poster.png'] = None
-    # New, unpublished manuscripts in posts/ stay out of ordinary git add operations.
-    tracked = ['# Generated by tools/refresh.py', '*.md', *(f'!{p.slug}.md' for p in posts)]
+    for directory in (ROOT, ROOT / 'en'):
+        for path in directory.glob('*.html'):
+            if path.name in {'index.html', 'archive.html', 'about.html'}:
+                continue
+            if marker not in path.read_bytes():
+                if path in pages:
+                    raise ValueError(f'{path.name} 是已有的手写页面，请为文章另选文件名')
+                continue
+            if path not in pages:
+                relative = path.relative_to(ROOT)
+                for filename in (path.name, card_name(path.stem), f'{path.stem}-poster.png'):
+                    outputs[relative.with_name(filename).as_posix()] = None
+    # Anchor exceptions so a public Chinese post never unignores its English draft.
+    tracked = ['# Generated by tools/refresh.py', '*.md', *(f'!/{path}' for path in public)]
     outputs['posts/.gitignore'] = ('\n'.join(tracked) + '\n').encode('utf-8')
     write_outputs(ROOT, outputs)
-    print(f'已生成 {len(posts)} 篇文章、首页、归档、订阅及分享素材。')
+    print(f'已生成中文 {len(posts)} 篇、英文 {len(translated)} 篇及两份订阅和分享素材。')
 
 
-def preview(draft):
+def preview(draft, english_draft):
     posts = published_articles(ROOT, draft)
-    outputs = build(posts)
+    outputs = build(posts, translations(ROOT, posts, english_draft))
     destination = Path(tempfile.mkdtemp(prefix='blog-preview-', dir=ROOT.parent))
     for asset in ROOT.iterdir():
         if asset.suffix.lower() in {'.css', '.js', '.svg', '.png', '.jpg', '.webp', '.woff2', '.txt'}:
             if asset.name not in outputs and not asset.name.endswith(('-poster.png', '-card.png')):
                 shutil.copyfile(asset, destination / asset.name)
     write_outputs(destination, outputs)
-    print(destination / (draft.stem + '.html' if draft else 'index.html'))
+    if english_draft:
+        print(destination / 'en' / (english_draft.stem + '.html'))
+    else:
+        print(destination / (draft.stem + '.html' if draft else 'index.html'))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='生成博客和分享素材')
     parser.add_argument('--preview', nargs='?', const='', metavar='DRAFT.md',
                         help='在仓库外预览，可指定一份草稿')
+    parser.add_argument('--preview-en', type=Path, metavar='DRAFT.md',
+                        help='预览英文稿，可与 --preview 一起指定同名中文稿')
     args = parser.parse_args()
     try:
-        if args.preview is None:
+        if args.preview is None and args.preview_en is None:
             refresh()
         else:
-            preview(Path(args.preview) if args.preview else None)
+            preview(Path(args.preview) if args.preview else None, args.preview_en)
     except (OSError, ValueError) as error:
         parser.error(str(error))

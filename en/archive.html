@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archive · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Browse by year or search titles, text, and tags.">
+  <link rel="canonical" href="https://xavier-trump.github.io/en/archive.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://xavier-trump.github.io/archive.html">
+  <link rel="alternate" hreflang="en" href="https://xavier-trump.github.io/en/archive.html">
+  <link rel="alternate" hreflang="x-default" href="https://xavier-trump.github.io/archive.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://xavier-trump.github.io/en/archive.html">
+  <meta property="og:title" content="Archive">
+  <meta property="og:description" content="Browse by year or search titles, text, and tags.">
+  <meta property="og:image" content="https://xavier-trump.github.io/en/blog-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Archive">
+  <meta name="twitter:description" content="Browse by year or search titles, text, and tags.">
+  <meta name="twitter:image" content="https://xavier-trump.github.io/en/blog-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://xavier-trump.github.io/en/rss.xml">
+  <link rel="icon" href="../dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css?v=3">
+  <script src="../blog.js?v=3"></script>
+  <script defer src="../share.js?v=3"></script>
+  <script defer src="../archive.js?v=3"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="page">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../archive.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文">中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main class="wrap archive">
+    <div class="archive-intro">
+      <h1><img class="notebook" src="../notebook.webp" width="480" height="270" alt=""><span>Archive</span></h1>
+      <form id="archive-search" role="search" hidden>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" name="q" type="search" aria-label="Search posts" placeholder="Search titles, text, or tags">
+        <button type="reset">Clear</button>
+      </form>
+    </div>
+    <div id="archive-tags" class="tag-filters" role="group" aria-label="Filter by tag" hidden>
+      <button data-tag="">All</button>
+      <button data-tag="GitHub Pages" data-other="GitHub Pages">GitHub Pages</button>
+      <button data-tag="Site setup" data-other="建站">Site setup</button>
+    </div>
+    <p id="archive-status" role="status" data-one="{count} post found." data-many="{count} posts found." data-none="No matching posts."></p>
+    <section class="archive-year">
+      <h2>2026</h2>
+      <div>
+        <a class="archive-entry" href="github-pages.html">
+          <time datetime="2026-12-27">Dec 27</time>
+          <span>How I Set Up My Blog on GitHub Pages</span>
+          <span class="archive-topic">Notes</span>
+        </a>
+      </div>
+    </section>
+    <script type="application/json" id="search-index">{"github-pages.html": {"tags": ["GitHub Pages", "Site setup"], "text": "How I Set Up My Blog on GitHub Pages Here’s how I got this site up and running, from creating the repository to publishing my first page. 2026-12-27 Notes GitHub Pages Site setup This blog starts with index.html . Visit xavier-trump.github.io and GitHub Pages serves that file. Click a post and you’re opening another HTML page. Name the repo The repository name determines your URL. Create a public repository on GitHub and name it username.github.io . If you sign in as octocat , for example, name it octocat.github.io and your site will be at https://octocat.github.io/ . Use your GitHub username here, even if your profile shows a different display name. Add index.html First, create an index.html file in the root of the repository and put \u003ch1\u003e你好，世界！\u003c/h1\u003e in it as a test. After you push it to the main branch, open Settings → Pages in the repository: Under Build and deployment , set the source to Deploy from a branch . Select main as the branch and /(root) as the folder, then save. Go to Actions and keep an eye on the deployment until it finishes. Then head back to the Pages settings and click Visit site to see if it loads. Write a post When I first set up this blog, I kept each post in the same folder as the home page. To add another, I’d copy an existing post, save it as next.html , and change the page title, summary, date, category, and body. Then I’d duplicate a class=\"post\" link on the home page, point its href at next.html , and update the text. The home page builds its filters from the categories in those links. After publishing, I’d click the new post’s category, open the post, and read it through. That was my final check."}}</script>
+  </main>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://xavier-trump.github.io/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

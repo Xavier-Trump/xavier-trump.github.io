@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const COPY_DELAY = 1800;
-  const MANUAL_HINT = '复制失败，请手动复制';
+  const COPIED_MESSAGE = document.documentElement?.dataset?.copied || '已复制';
+  const MANUAL_HINT = document.documentElement?.dataset?.manualCopy || '复制失败，请手动复制';
   const canonical = document.querySelector('link[rel="canonical"]')?.href ?? '';
   const resetters = new Map();
   for (const action of document.querySelectorAll('.copy-action')) {
@@ -42,7 +43,7 @@
         await clipboard.writeText(input.value);
         if (current !== run) return;
         if (isArticle) input.hidden = true;
-        status.textContent = '已复制';
+        status.textContent = COPIED_MESSAGE;
         timer = setTimeout(() => {
           if (current === run) status.textContent = '';
         }, COPY_DELAY);

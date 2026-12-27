@@ -2,29 +2,32 @@
 {% block main %}
   <main class="wrap archive">
     <div class="archive-intro">
-      <h1><img class="notebook" src="notebook.webp" width="480" height="270" alt=""><span>文章归档</span></h1>
+      <h1><img class="notebook" src="{{ assets }}notebook.webp" width="480" height="270" alt=""><span>{{ t.archive }}</span></h1>
       <form id="archive-search" role="search" hidden>
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input id="query" name="q" type="search" aria-label="搜索文章" placeholder="搜索标题、正文或标签">
-        <button type="reset">清空</button>
+        <input id="query" name="q" type="search" aria-label="{{ t.search }}" placeholder="{{ t.placeholder }}">
+        <button type="reset">{{ t.clear }}</button>
       </form>
     </div>
+    {% if missing %}
+    <p id="missing-translation" class="translation-note" hidden data-sources='{{ missing | tojson }}'>This post is only available in Chinese. <a>Read the original</a></p>
+    {% endif %}
     {% if tags %}
-    <div id="archive-tags" class="tag-filters" role="group" aria-label="按标签筛选" hidden>
-      <button data-tag="">全部</button>
+    <div id="archive-tags" class="tag-filters" role="group" aria-label="{{ t.tag_filter }}" hidden>
+      <button data-tag="">{{ t.all }}</button>
       {% for tag in tags %}
-      <button data-tag="{{ tag }}">{{ tag }}</button>
+      <button data-tag="{{ tag }}" data-other="{{ tags[tag] }}">{{ tag }}</button>
       {% endfor %}
     </div>
     {% endif %}
-    <p id="archive-status" role="status"></p>
+    <p id="archive-status" role="status" data-one="{{ t.one }}" data-many="{{ t.many }}" data-none="{{ t.none }}"></p>
     {% for year, entries in years.items() %}
     <section class="archive-year">
       <h2>{{ year }}</h2>
       <div>
         {% for entry in entries %}
         <a class="archive-entry" href="{{ entry.href }}">
-          <time datetime="{{ entry.published.date() }}">{{ entry.published.strftime('%m-%d') }}</time>
+          <time datetime="{{ entry.published.date() }}">{{ date_label(entry.published, short=true) }}</time>
           <span>{{ entry.title }}</span>
           <span class="archive-topic">{{ entry.category }}</span>
         </a>
@@ -32,7 +35,7 @@
       </div>
     </section>
     {% else %}
-    <p>这栏暂时还没内容。</p>
+    <p>{{ t.empty }}</p>
     {% endfor %}
     <script type="application/json" id="search-index">{{ search | tojson }}</script>
   </main>

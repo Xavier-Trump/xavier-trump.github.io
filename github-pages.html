@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>把博客安在 GitHub Pages 上 · Trump X.&#39;s Blog</title>
   <meta name="description" content="从建仓库到第一次上线，把这站跑通的过程记下来。">
   <link rel="canonical" href="https://xavier-trump.github.io/github-pages.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://xavier-trump.github.io/github-pages.html">
+  <link rel="alternate" hreflang="en" href="https://xavier-trump.github.io/en/github-pages.html">
+  <link rel="alternate" hreflang="x-default" href="https://xavier-trump.github.io/github-pages.html">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Trump X.&#39;s Blog">
   <meta property="og:url" content="https://xavier-trump.github.io/github-pages.html">
@@ -23,19 +27,21 @@
   <meta property="article:modified_time" content="2026-12-27T00:00:00+08:00">
   <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://xavier-trump.github.io/rss.xml">
   <link rel="icon" href="dog.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script src="blog.js?v=2"></script>
-  <script defer src="share.js"></script>
-  <script defer src="reading-stats.js"></script>
-  <script defer src="reading.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="blog.js?v=3"></script>
+  <script defer src="share.js?v=3"></script>
+  <script defer src="reading-stats.js?v=3"></script>
+  <script defer src="reading.js?v=3"></script>
 </head>
 <body id="top" class="post-page">
   <header class="wrap">
-    <a class="brand" href="index.html"><img src="dog.svg" alt="" width="42" height="42">Trump X.<span>'s Blog</span></a>
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
     <nav aria-label="主导航">
       <a href="index.html">首页</a>
       <a href="archive.html" aria-current="location">文章</a>
       <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/github-pages.html" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='["repo", "publish", "write"]'>EN</a>
       <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
         <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
         <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -51,7 +57,7 @@
     <div id="reading-progress" aria-hidden="true"></div>
   </header>
   <main class="wrap reading">
-    <article>
+    <article data-note="true">
       <a class="back" href="archive.html">← 全部文章</a>
       <h1>把博客安在 GitHub Pages 上</h1>
       <div class="meta">

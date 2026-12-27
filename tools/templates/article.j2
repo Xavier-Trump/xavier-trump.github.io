@@ -1,15 +1,18 @@
 {% extends "base.j2" %}
 {% block main %}
   <main class="wrap reading">
-    <article>
-      <a class="back" href="archive.html">← 全部文章</a>
+    <article data-note="{{ 'true' if is_note else 'false' }}">
+      <a class="back" href="archive.html">{{ t.back }}</a>
       <h1>{{ post.title }}</h1>
       <div class="meta">
-        <time datetime="{{ post.published.date() }}">{{ post.published.date() }}</time>
+        <time datetime="{{ post.published.date() }}">{{ date_label(post.published) }}</time>
         <span class="topic">{{ post.category }}</span>
-        <span id="reading-stats"></span>
+        <span id="reading-stats"{% if english %} data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"{% endif %}></span>
       </div>
-      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <p id="stale-note" hidden>{{ t.stale }}</p>
+      {% if outdated %}
+      <p class="translation-note">The <a href="{{ switch_url }}">Chinese original</a> has been updated since this translation.</p>
+      {% endif %}
       <div class="prose">
         {{ post.html }}
       </div>
@@ -21,42 +24,42 @@
       </div>
       {% endif %}
       <div class="article-end">
-        <span>最后更新 <time class="updated" datetime="{{ post.modified.date() }}">{{ post.modified.date() }}</time></span>
+        <span>{{ t.updated }} <time class="updated" datetime="{{ post.modified.date() }}">{{ date_label(post.modified) }}</time></span>
         <div class="copy-action">
           <button data-copy="article" hidden>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>{{ t.copy }}
           </button>
-          <a class="action" data-dialog="poster" href="{{ post.slug }}-poster.png">分享海报</a>
-          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <a class="action" data-dialog="poster" href="{{ post.slug }}-poster.png">{{ t.poster }}</a>
+          <textarea readonly hidden rows="2" aria-label="{{ t.article_url }}"></textarea>
           <span role="status"></span>
         </div>
       </div>
       {% if related %}
       <section class="related">
-        <h2>相关文章</h2>
+        <h2>{{ t.related }}</h2>
         {% for entry in related %}
         <a href="{{ entry.href }}">{{ entry.title }}</a>
         {% endfor %}
       </section>
       {% endif %}
     </article>
-    <aside id="chapters" class="contents" aria-label="文章目录">
+    <aside id="chapters" class="contents" aria-label="{{ t.toc }}">
       {% if post.headings %}
-      <img class="notebook" src="notebook.webp" width="480" height="270" alt="">
-      <strong>本文目录</strong>
+      <img class="notebook" src="{{ assets }}notebook.webp" width="480" height="270" alt="">
+      <strong>{{ t.contents }}</strong>
       {% for anchor, label in post.headings %}
       <a href="#{{ anchor }}">{{ label }}</a>
       {% endfor %}
       {% endif %}
-      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+      <a href="#top" class="to-top" hidden>{{ t.top }}</a>
     </aside>
   </main>
   <dialog id="poster" aria-labelledby="poster-heading">
     <form method="dialog">
-      <h2 id="poster-heading">分享海报</h2>
-      <button aria-label="关闭">×</button>
+      <h2 id="poster-heading">{{ t.poster }}</h2>
+      <button aria-label="{{ t.close }}">×</button>
     </form>
-    <img src="{{ post.slug }}-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
-    <a class="action" download href="{{ post.slug }}-poster.png">保存海报</a>
+    <img src="{{ post.slug }}-poster.png" alt="{{ t.poster_alt }}" loading="lazy" width="1080" height="1440">
+    <a class="action" download href="{{ post.slug }}-poster.png">{{ t.save }}</a>
   </dialog>
 {% endblock %}

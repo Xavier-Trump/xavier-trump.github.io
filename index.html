@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trump X.&#39;s Blog</title>
   <meta name="description" content="随手发点想发的东西。">
   <link rel="canonical" href="https://xavier-trump.github.io/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xavier-trump.github.io/">
+  <link rel="alternate" hreflang="en" href="https://xavier-trump.github.io/en/">
+  <link rel="alternate" hreflang="x-default" href="https://xavier-trump.github.io/">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Trump X.&#39;s Blog">
   <meta property="og:url" content="https://xavier-trump.github.io/">
@@ -21,17 +25,19 @@
   <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://xavier-trump.github.io/rss.xml">
   <link rel="icon" href="dog.svg" type="image/svg+xml">
   <link rel="preload" href="dm-serif-text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script src="blog.js?v=2"></script>
-  <script defer src="share.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="blog.js?v=3"></script>
+  <script defer src="share.js?v=3"></script>
 </head>
 <body>
   <header class="wrap">
-    <a class="brand" href="index.html"><img src="dog.svg" alt="" width="42" height="42">Trump X.<span>'s Blog</span></a>
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
     <nav aria-label="主导航">
       <a href="index.html" aria-current="page">首页</a>
       <a href="archive.html">文章</a>
       <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/index.html" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English">EN</a>
       <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
         <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
         <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -57,7 +63,7 @@
           </svg>
           最新文章
         </h2>
-        <div class="filters" role="group" aria-label="按分类筛选"></div>
+        <div class="filters" role="group" aria-label="按分类筛选" data-all="全部" data-topics='[["notes", "笔记"], ["life", "生活趣事"]]'></div>
       </div>
       <a class="post" href="github-pages.html">
         <img class="notebook" src="notebook.webp" alt="" width="480" height="270">

@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ lang }}" data-copied="{{ t.copied }}" data-manual-copy="{{ t.manual_copy }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }}{% if name != 'index' %} · {{ site_title }}{% endif %}</title>
   <meta name="description" content="{{ description }}">
   <link rel="canonical" href="{{ url }}">
+  {% for code, href in alternates.items() %}
+  <link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
+  {% endfor %}
+  <meta property="og:locale" content="{{ 'en_US' if english else 'zh_CN' }}">
   <meta property="og:type" content="{{ 'article' if post else 'website' }}">
   <meta property="og:site_name" content="{{ site_title }}">
   <meta property="og:url" content="{{ url }}">
@@ -24,62 +28,64 @@
   <meta property="article:modified_time" content="{{ post.modified.isoformat() }}">
   {% endif %}
   <link rel="alternate" type="application/rss+xml" title="{{ site_title }}" href="{{ site_url }}rss.xml">
-  <link rel="icon" href="dog.svg" type="image/svg+xml">
+  <link rel="icon" href="{{ assets }}dog.svg" type="image/svg+xml">
   {% if name == 'index' %}
-  <link rel="preload" href="dm-serif-text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ assets }}dm-serif-text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   {% endif %}
-  <link rel="stylesheet" href="style.css">
-  <script src="blog.js?v=2"></script>
-  <script defer src="share.js"></script>
+  <link rel="stylesheet" href="{{ assets }}style.css?v=3">
+  <script src="{{ assets }}blog.js?v=3"></script>
+  <script defer src="{{ assets }}share.js?v=3"></script>
   {% if post %}
-  <script defer src="reading-stats.js"></script>
-  <script defer src="reading.js"></script>
+  <script defer src="{{ assets }}reading-stats.js?v=3"></script>
+  <script defer src="{{ assets }}reading.js?v=3"></script>
   {% elif name == 'archive' %}
-  <script defer src="archive.js"></script>
+  <script defer src="{{ assets }}archive.js?v=3"></script>
   {% endif %}
 </head>
 <body{% if post %} id="top" class="post-page"{% endif %}>
   <header class="wrap">
-    <a class="brand" href="index.html"><img src="dog.svg" alt="" width="42" height="42">Trump X.<span>'s Blog</span></a>
-    <nav aria-label="主导航">
-      <a href="index.html"{% if name == "index" %} aria-current="page"{% endif %}>首页</a>
-      <a href="archive.html"{% if name == "archive" %} aria-current="page"{% elif name == "article" %} aria-current="location"{% endif %}>文章</a>
-      <a href="about.html"{% if name == "about" %} aria-current="page"{% endif %}>关于</a>
-      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+    <a class="brand" href="index.html" aria-label="{{ site_title }} · {{ t.home }}"><img src="{{ assets }}dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="{{ t.navigation }}">
+      <a href="index.html"{% if name == "index" %} aria-current="page"{% endif %}>{{ t.home }}</a>
+      <a href="archive.html"{% if name == "archive" %} aria-current="page"{% elif name == "article" %} aria-current="location"{% endif %}>{{ t.posts }}</a>
+      <a href="about.html"{% if name == "about" %} aria-current="page"{% endif %}>{{ t.about }}</a>
+      <a id="language" class="language" href="{{ switch_url }}" hreflang="{{ 'zh-CN' if english else 'en' }}"
+         aria-label="{{ t.switch }}" title="{{ t.switch }}"{% if post %} data-anchors='{{ anchors | tojson }}'{% endif %}>{{ '中文' if english else 'EN' }}</a>
+      <button hidden id="theme" aria-label="{{ t.dark }}" title="{{ t.toggle }}">
         <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
         <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
       </button>
     </nav>
     {% if post %}
     <div class="chapter-bar" hidden>
-      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+      <button id="toc-toggle" popovertarget="chapters" aria-label="{{ t.toc }}">
         <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
-        <span>本文目录</span>
+        <span>{{ t.contents }}</span>
       </button>
-      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+      <a href="#top" class="to-top" hidden>{{ t.top }}</a>
     </div>
     <div id="reading-progress" aria-hidden="true"></div>
     {% endif %}
   </header>
 {% block main %}{% endblock %}
   <footer class="wrap">
-    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="{{ t.copyright }}"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
     <div class="site-links">
       <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
-      <a href="sitemap.xml">网站地图</a>
-      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a href="{{ assets }}sitemap.xml">{{ t.sitemap }}</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">{{ t.source }} <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </div>
   </footer>
   <dialog id="subscribe" aria-labelledby="subscribe-heading">
     <form method="dialog">
-      <h2 id="subscribe-heading">订阅博客</h2>
-      <button aria-label="关闭">×</button>
+      <h2 id="subscribe-heading">{{ t.subscribe }}</h2>
+      <button aria-label="{{ t.close }}">×</button>
     </form>
-    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <p>{{ t.rss_help }}</p>
     <div class="copy-action">
-      <textarea readonly rows="2" aria-label="订阅地址">https://xavier-trump.github.io/rss.xml</textarea>
-      <button class="action" data-copy="rss">复制地址</button>
-      <a href="rss.xml">打开 RSS 文件</a>
+      <textarea readonly rows="2" aria-label="{{ t.feed_url }}">{{ site_url }}rss.xml</textarea>
+      <button class="action" data-copy="rss">{{ t.copy_url }}</button>
+      <a href="rss.xml">{{ t.open_feed }}</a>
       <span role="status"></span>
     </div>
   </dialog>

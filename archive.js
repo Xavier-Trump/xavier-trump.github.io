@@ -8,6 +8,8 @@
 
     const tags = document.querySelector('#archive-tags');
     const status = document.querySelector('#archive-status');
+    const language = document.querySelector('#language');
+    const notice = document.querySelector('#missing-translation');
     const tagButtons = tags ? [...tags.querySelectorAll('button[data-tag]')] : [];
     const knownTags = new Set(tagButtons.map(button => button.getAttribute('data-tag')));
     let activeTag = '';
@@ -46,6 +48,12 @@
 
     function readLocation() {
       const params = new URLSearchParams(location.search);
+      if (notice) {
+        const sources = JSON.parse(notice.dataset.sources);
+        const slug = params.get('from');
+        notice.hidden = !slug || !Object.hasOwn(sources, slug);
+        if (!notice.hidden) notice.querySelector('a').href = sources[slug];
+      }
       query.value = (params.get('q') || '').trim();
       const tag = params.get('tag') || '';
       activeTag = knownTags.has(tag) ? tag : '';
@@ -93,11 +101,17 @@
       }
 
       if (status) {
-        status.textContent = !filtered
-          ? ''
-          : visible
-            ? `找到 ${visible} 篇文章。`
-            : '没有找到符合条件的文章。';
+        const label = visible === 1 ? status.dataset?.one : status.dataset?.many;
+        const count = (label || '找到 {count} 篇文章。').replace('{count}', visible);
+        const noResults = status.dataset?.none || '没有找到符合条件的文章。';
+        status.textContent = filtered ? (visible ? count : noResults) : '';
+      }
+      if (language) {
+        const params = new URLSearchParams();
+        const tag = tagButtons.find(button => button.dataset.tag === activeTag);
+        if (tag?.dataset.other) params.set('tag', tag.dataset.other);
+        if (query.value.trim()) params.set('q', query.value.trim());
+        language.search = params.toString();
       }
       if (writeUrl) updateUrl();
     }
