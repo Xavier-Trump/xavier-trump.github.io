@@ -147,7 +147,7 @@ nav a:is([aria-current="page"], [aria-current="location"])::after {
 }
 .profile:hover { background: var(--marker); color: #25221c; }
 .desk img { width: 100%; mix-blend-mode: multiply; filter: contrast(1.09); }
-[data-theme="dark"] .desk {
+.desk {
   position: relative;
   background: #e9dcc1;
   transform: rotate(1.6deg);
@@ -155,7 +155,7 @@ nav a:is([aria-current="page"], [aria-current="location"])::after {
   justify-self: end;
   box-shadow: 0 10px 22px #100e0a40;
 }
-[data-theme="dark"] .desk::after {
+.desk::after {
   content: "";
   position: absolute;
   left: 37%;
@@ -260,8 +260,7 @@ footer a:not(.copyright) { flex-shrink: 0; }
   .hero h1 { font-size: 1.35rem; }
   .signature { margin: 0 auto; font-size: clamp(3.1rem, 14vw, 4.6rem); }
   .hero p { margin: 18px 0 15px; font-size: 1.04rem; }
-  .desk { width: min(100%, 440px); }
-  [data-theme="dark"] .desk { width: min(95%, 420px); margin-block: 12px 4px; }
+  .desk { width: min(95%, 420px); margin-block: 12px 4px; }
   .section-head { padding-bottom: 10px; gap: 6px; }
   #latest { font-size: 1.25rem; gap: 6px; }
   #latest svg { width: 22px; }
