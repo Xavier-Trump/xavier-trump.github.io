@@ -9,7 +9,7 @@ cover: covers/github-pages.webp
 cover_alt: 金毛坐在山坡上，望着紫色雷鸟和一架贴着黄星的纸飞机飞向蓝天。
 ---
 
-首页就是 `index.html`。访问 [xavier-trump.github.io](https://xavier-trump.github.io/) 时，GitHub Pages 会直接把这份文件递过来。点进文章，其实就是跳到另一个 HTML 页面。
+首页就是 `index.html`。最早我把它放在 GitHub Pages 上，地址是 [xavier-trump.github.io](https://xavier-trump.github.io/)。后来给博客买了个域名，叫 [trumpx803.com](https://trumpx803.com/)。点进文章，还是跳到另一个 HTML 页面。
 
 ## 仓库名决定网址 {#repo}
 

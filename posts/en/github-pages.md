@@ -6,7 +6,7 @@ reviewed: 2026-12-27
 cover_alt: A golden retriever on a hillside watches a purple thunderbird fly alongside a paper plane with a yellow star.
 ---
 
-The home page is just `index.html`. When you visit [xavier-trump.github.io](https://xavier-trump.github.io/), GitHub Pages sends you that file. Click a post and you’re on another HTML page.
+The home page is just `index.html`. I first put it on GitHub Pages at [xavier-trump.github.io](https://xavier-trump.github.io/). Later I bought the blog its own domain, [trumpx803.com](https://trumpx803.com/). Clicking a post still takes you to another HTML page.
 
 ## The repo name sets the URL {#repo}
 

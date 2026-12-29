@@ -11,12 +11,13 @@ from markupsafe import Markup
 import mistune
 import yaml
 
-from feeds import Post, SITE_URL, TIMEZONE, cover_path
+from feeds import Post, TIMEZONE, cover_path, public_url
 from labels import CATEGORIES, TAGS
 
 MARKDOWN = mistune.create_markdown(escape=True, plugins=['table', 'strikethrough'])
 RESERVED_IDS = {'top', 'chapters', 'theme', 'language', 'toc-toggle', 'reading-progress', 'reading-stats',
                 'stale-note', 'poster', 'poster-heading', 'subscribe', 'subscribe-heading'}
+RESERVED_SLUGS = {'index', 'archive', 'about', '404', 'en', 'api', 'assets', 'covers'}
 
 
 @dataclass(frozen=True)
@@ -100,8 +101,8 @@ def render_markdown(body, *, originals=None, translated=None):
 
 def read_source(path: Path, *, preview=False):
     slug = path.stem
-    if not re.fullmatch(r'[\w-]+', slug) or slug.lower() in {'archive', 'about', 'index'}:
-        raise ValueError('文件名请用中英文、数字、短横线或下划线，并避开已有页面')
+    if not re.fullmatch(r'[\w-]+', slug) or slug.lower() in RESERVED_SLUGS:
+        raise ValueError('文件名请用中英文、数字、短横线或下划线，并避开保留页面和目录')
     source = path.read_text(encoding='utf-8-sig')
     match = re.fullmatch(r'---\n(.*?)\n---[ \t]*\n(.*)', source, flags=re.DOTALL)
     if not match:
@@ -150,7 +151,7 @@ def read_article(path: Path, *, preview=False):
     html, headings, text = render_markdown(body)
     return Article(
         cover=cover, cover_alt=cover_alt(fields, cover),
-        slug=slug, url=SITE_URL + quote(slug) + '.html', title=fields['title'].strip(),
+        slug=slug, url=public_url(quote(slug) + '.html'), title=fields['title'].strip(),
         summary=fields['description'].strip(), category=fields['category'].strip(),
         published=published, updated=updated, pinned=fields.get('pinned', False),
         tags=tuple(dict.fromkeys(t.strip() for t in tags)), html=html, headings=headings, text=text,
@@ -210,7 +211,7 @@ def translations(root: Path, posts: list[Article], draft: Path | None = None):
             raise ValueError(f'en/{post.slug}.md：{error}') from error
         result.append(Article(
             cover=post.cover, cover_alt=alt,
-            slug=post.slug, url=SITE_URL + 'en/' + post.href, title=fields['title'].strip(),
+            slug=post.slug, url=public_url('en/' + post.href), title=fields['title'].strip(),
             summary=fields['description'].strip(), category=CATEGORIES.get(post.category, post.category),
             published=post.published, updated=revision, pinned=post.pinned,
             tags=tuple(TAGS.get(tag, tag) for tag in post.tags), html=html, headings=headings, text=text,

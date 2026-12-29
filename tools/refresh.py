@@ -1,8 +1,8 @@
-"""Build the public site, or create an isolated preview with --preview [draft.md]."""
+"""Build GitHub Pages, a Cloudflare Pages bundle, or an isolated draft preview."""
 import argparse
 from functools import partial
+import json
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 from urllib.parse import quote
@@ -10,7 +10,7 @@ from urllib.parse import quote
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from cards import card, poster
-from feeds import ROOT, SITE_DIR, SITE_TITLE, SITE_URL, build_feeds, write_outputs
+from feeds import ROOT, SITE_DIR, SITE_TITLE, SITE_URL, build_feeds, public_url, write_outputs
 from labels import CATEGORIES, date_label, labels
 from manuscripts import card_name, published_articles, read_friends, translations
 
@@ -61,12 +61,12 @@ def build_language(posts, other_posts, *, english, stats_api=None):
 
     def render(name, title, description, *, post=None, **data):
         filename = f'{post.slug if post else name}.html'
-        path = '' if name == 'index' else quote(filename)
+        path = quote(filename)
         partner = other.get(post.slug) if post else None
-        switch_url = target + quote(filename)
-        alternates = {'zh-CN': SITE_URL + path}
+        switch_url = target + path
+        alternates = {'zh-CN': public_url(path)}
         if not post or partner:
-            alternates['en'] = SITE_URL + 'en/' + path
+            alternates['en'] = public_url('en/' + path)
         else:
             switch_url = 'en/archive.html?from=' + quote(post.slug)
         alternates['x-default'] = alternates['zh-CN']
@@ -75,7 +75,7 @@ def build_language(posts, other_posts, *, english, stats_api=None):
             name=name, title=title, description=description, post=post, t=t, english=english,
             stats_api=stats_api,
             lang='en' if english else 'zh-CN', root_path='../' if english else '',
-            site_url=SITE_URL + prefix, url=SITE_URL + prefix + path, image=SITE_URL + prefix + image,
+            site_url=SITE_URL + prefix, url=public_url(prefix + path), image=SITE_URL + prefix + image,
             switch_url=switch_url, alternates=alternates,
             anchors=[anchor for anchor, _ in partner.headings] if partner else [],
             date_label=partial(date_label, english=english), **data,
@@ -124,11 +124,16 @@ def check_drafts(public):
             raise ValueError(f'{path.name} 已被 Git 跟踪，请将草稿移到仓库外再预览')
 
 
-def refresh():
+def release_posts():
     posts = published_articles(ROOT, None)
     translated = translations(ROOT, posts)
     public = [f'{p.slug}.md' for p in posts] + [f'en/{p.slug}.md' for p in translated]
     check_drafts(public)
+    return posts, translated, public
+
+
+def refresh():
+    posts, translated, public = release_posts()
     outputs = build(posts, translated)
     # Retire only pages marked by our generator, in the language that lost its source.
     marker = b'<meta name="generator" content="Trump X. / Markdown">'
@@ -154,16 +159,45 @@ def refresh():
     print(f'已生成中文 {len(posts)} 篇、英文 {len(translated)} 篇及两份订阅和分享素材。')
 
 
-def write_preview(destination, posts, translated, *, stats_api=None):
+def standalone_site(posts, translated, *, stats_api=None):
     outputs = build(posts, translated, stats_api=stats_api)
     for cover in {post.cover for post in posts if post.cover}:
         outputs[cover] = (SITE_DIR / cover).read_bytes()
-    shutil.copytree(SITE_DIR / 'assets', destination / 'assets', dirs_exist_ok=True)
+    for asset in (SITE_DIR / 'assets').rglob('*'):
+        if asset.is_file():
+            outputs[asset.relative_to(SITE_DIR).as_posix()] = asset.read_bytes()
     for asset in SITE_DIR.iterdir():
         if asset.suffix.lower() in {'.css', '.js', '.svg', '.png', '.jpg', '.webp', '.woff2', '.txt'}:
             if asset.name not in outputs and not asset.name.endswith(('-poster.png', '-card.png')):
-                shutil.copyfile(asset, destination / asset.name)
+                outputs[asset.name] = asset.read_bytes()
+    return outputs
+
+
+def write_preview(destination, posts, translated, *, stats_api=None):
+    write_outputs(destination, standalone_site(posts, translated, stats_api=stats_api))
+
+
+def build_pages():
+    posts, translated, _ = release_posts()
+    destination = ROOT / 'backend' / 'dist'
+    if destination.resolve() != destination:
+        raise ValueError('Cloudflare 构建目录需要位于仓库内的 backend/dist')
+    if destination.exists() and any(destination.iterdir()) and not (destination / '_routes.json').is_file():
+        raise ValueError('backend/dist 已有其他文件，请先检查目录内容')
+    outputs = standalone_site(posts, translated, stats_api='/api/stats')
+    outputs['posts.json'] = json.dumps([post.slug for post in posts]).encode()
+    outputs['_routes.json'] = b'{"version":1,"include":["/api/stats"],"exclude":[]}'
+    outputs['_headers'] = (
+        '/*\n'
+        '  X-Content-Type-Options: nosniff\n'
+        '  Referrer-Policy: strict-origin-when-cross-origin\n'
+    ).encode()
+    # Retire stale files in the dedicated Pages build directory on rebuild.
+    for path in destination.rglob('*'):
+        if path.is_file():
+            outputs.setdefault(path.relative_to(destination).as_posix(), None)
     write_outputs(destination, outputs)
+    print(f'Cloudflare Pages: {destination}')
 
 
 def preview(draft, english_draft):
@@ -179,13 +213,18 @@ def preview(draft, english_draft):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='生成博客和分享素材')
+    parser.add_argument('--pages', action='store_true', help='在 backend/dist 生成带统计接口的 Cloudflare Pages 版本')
     parser.add_argument('--preview', nargs='?', const='', metavar='DRAFT.md',
                         help='在仓库外预览，可指定一份草稿')
     parser.add_argument('--preview-en', type=Path, metavar='DRAFT.md',
                         help='预览英文稿，可与 --preview 一起指定同名中文稿')
     args = parser.parse_args()
     try:
-        if args.preview is None and args.preview_en is None:
+        if args.pages:
+            if args.preview is not None or args.preview_en is not None:
+                parser.error('--pages 不支持预览草稿')
+            build_pages()
+        elif args.preview is None and args.preview_en is None:
             refresh()
         else:
             preview(Path(args.preview) if args.preview else None, args.preview_en)

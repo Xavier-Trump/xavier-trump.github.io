@@ -17,7 +17,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_DIR = ROOT / "docs"
-SITE_URL = "https://xavier-trump.github.io/"
+SITE_URL = "https://trumpx803.com/"
 SITE_HOST = urlparse(SITE_URL).hostname
 SITE_TITLE = "Trump X.'s Blog"
 SITE_DESCRIPTION = "随手发点想发的东西。"
@@ -30,6 +30,22 @@ SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 ET.register_namespace("atom", ATOM_NAMESPACE)
 ET.register_namespace("dc", DC_NAMESPACE)
 ET.register_namespace("", SITEMAP_NAMESPACE)
+
+
+def public_url(path: str = "", *, base_url: str | None = None) -> str:
+    """Return the final public URL, removing HTML extensions like Pages does."""
+    base = urlparse(base_url or SITE_URL)
+    base_path = base.path or "/"
+    if not base_path.endswith("/"):
+        base_path += "/"
+    base = base._replace(path=base_path, params="", query="", fragment="")
+    parsed = urlparse(urljoin(base.geturl(), path))
+    clean_path = parsed.path
+    if clean_path.endswith("/index.html"):
+        clean_path = clean_path[: -len("index.html")]
+    elif clean_path.endswith(".html"):
+        clean_path = clean_path[: -len(".html")]
+    return parsed._replace(path=clean_path or "/").geturl()
 
 
 def cover_path(value: str | None) -> str | None:
@@ -123,11 +139,22 @@ def _article_filename(href: str, *, base_url: str | None = None) -> str | None:
         return None
 
     filename = parts[-1]
-    if not filename.endswith(".html") or filename.startswith("."):
+    if filename.startswith("."):
         return None
-    if filename in {"index.html", "about.html"}:
+    if filename.endswith(".html"):
+        slug = filename[: -len(".html")]
+    elif "." not in filename:
+        slug = filename
+    else:
         return None
-    return filename
+    if not slug or slug.lower() in {"index", "archive", "about"}:
+        return None
+    return f"{slug}.html"
+
+
+def _article_url(filename: str, *, base_url: str | None = None) -> str:
+    slug = filename[: -len(".html")]
+    return public_url(quote(slug, safe="-._~"), base_url=base_url)
 
 
 def _read_post(
@@ -174,7 +201,7 @@ def _read_post(
     if not category:
         raise ValueError(f"{filename} 缺少 .topic 分类")
 
-    url = urljoin(base_url or SITE_URL, quote(filename, safe="-._~"))
+    url = _article_url(filename, base_url=base_url or SITE_URL)
     published = _parse_datetime(
         published_node["datetime"],
         f"{filename} 发表时间",
@@ -208,7 +235,7 @@ def _collect_posts(
         )
         if filename is None:
             continue
-        url = urljoin(base_url, quote(filename, safe="-._~"))
+        url = _article_url(filename, base_url=base_url)
         if url not in posts_by_url:
             posts_by_url[url] = _read_post(
                 root / directory,
@@ -306,13 +333,14 @@ def _build_rss(
 
 
 def _sitemap_entries(base, posts, archive):
+    base = public_url(base_url=base)
     latest = max((post.modified for post in posts), default=None)
     yield base, latest
     if archive:
-        yield urljoin(base, "archive.html"), latest
+        yield public_url("archive.html", base_url=base), latest
     for post in posts:
         yield post.url, post.modified
-    yield urljoin(base, "about.html"), None
+    yield public_url("about.html", base_url=base), None
 
 
 def _build_sitemap(posts, archive, translations=None, *, english_archive=None) -> bytes:

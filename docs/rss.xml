@@ -2,15 +2,15 @@
 <rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
   <channel>
     <title>Trump X.'s Blog</title>
-    <link>https://xavier-trump.github.io/</link>
+    <link>https://trumpx803.com/</link>
     <description>随手发点想发的东西。</description>
     <language>zh-CN</language>
-    <atom:link href="https://xavier-trump.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://trumpx803.com/rss.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0800</lastBuildDate>
     <item>
       <title>把博客丢上 GitHub Pages</title>
-      <link>https://xavier-trump.github.io/github-pages.html</link>
-      <guid isPermaLink="true">https://xavier-trump.github.io/github-pages.html</guid>
+      <link>https://trumpx803.com/github-pages</link>
+      <guid isPermaLink="true">https://trumpx803.com/github-pages</guid>
       <pubDate>Sun, 27 Dec 2026 00:00:00 +0800</pubDate>
       <atom:updated>2026-12-27T00:00:00+08:00</atom:updated>
       <dc:creator>Trump X.</dc:creator>

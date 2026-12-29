@@ -1,0 +1,18 @@
+{
+  "name": "trumpx-blog-stats",
+  "private": true,
+  "scripts": {
+    "build": "python -B ../tools/refresh.py --pages",
+    "precheck": "npm run build",
+    "check": "tsc --noEmit",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "predeploy": "npm run check",
+    "deploy": "wrangler pages deploy dist --project-name trumpx-blog --branch main",
+    "dev": "npm run build && npm run db:local && wrangler pages dev --ip 127.0.0.1 --port 8788"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261225.1",
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
+  }
+}
