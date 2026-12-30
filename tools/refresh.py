@@ -13,6 +13,7 @@ from cards import card, poster
 from feeds import ROOT, SITE_DIR, SITE_TITLE, SITE_URL, build_feeds, public_url, write_outputs
 from labels import CATEGORIES, date_label, labels
 from manuscripts import card_name, published_articles, read_friends, translations
+from series import check_series, read_series
 
 TEMPLATES = Environment(
     loader=FileSystemLoader(ROOT / 'tools' / 'templates'),
@@ -52,58 +53,96 @@ def related_to(post, posts):
     return sorted(matches, key=relevance, reverse=True)[:3]
 
 
-def build_language(posts, other_posts, *, english, stats_api=None):
+def build_language(posts, other_posts, *, english, stats_api=None, series_list=()):
     prefix = 'en/' if english else ''
     target = '../' if english else 'en/'
     other = {p.slug: p for p in other_posts}
     t = labels(english)
     outputs = {}
+    series_by_slug = {item.slug: item for item in series_list}
+    other_series = {post.series for post in other_posts if post.series}
 
-    def render(name, title, description, *, post=None, **data):
-        filename = f'{post.slug if post else name}.html'
+    def render(name, title, description, *, post=None, filename=None, switch_url=None, alternates=None, **data):
+        filename = filename or f'{post.slug if post else name}.html'
         path = quote(filename)
         partner = other.get(post.slug) if post else None
-        switch_url = target + path
-        alternates = {'zh-CN': public_url(path)}
-        if not post or partner:
-            alternates['en'] = public_url('en/' + path)
-        else:
-            switch_url = 'en/archive.html?from=' + quote(post.slug)
-        alternates['x-default'] = alternates['zh-CN']
+        if switch_url is None:
+            switch_url = target + path
+        if alternates is None:
+            alternates = {'zh-CN': public_url(path)}
+            if not post or partner:
+                alternates['en'] = public_url('en/' + path)
+            else:
+                switch_url = 'en/archive.html?from=' + quote(post.slug)
+            alternates['x-default'] = alternates['zh-CN']
         image = quote(card_name(post.slug)) if post else 'blog-card.png'
+        generator = data.pop('generator', '')
         page = TEMPLATES.get_template(f'{name}.j2').render(
             name=name, title=title, description=description, post=post, t=t, english=english,
             stats_api=stats_api,
             lang='en' if english else 'zh-CN', root_path='../' if english else '',
             site_url=SITE_URL + prefix, url=public_url(prefix + path), image=SITE_URL + prefix + image,
-            switch_url=switch_url, alternates=alternates,
+            switch_url=switch_url, alternates=alternates, generator=generator,
             anchors=[anchor for anchor, _ in partner.headings] if partner else [],
             date_label=partial(date_label, english=english), **data,
         )
         outputs[prefix + filename] = page.encode('utf-8')
+
+    visible_series = []
+    for item in series_list:
+        entries = sorted((p for p in posts if p.series == item.slug), key=lambda p: (p.published, p.slug))
+        if entries:
+            visible_series.append((item, entries))
 
     topics = [(en.lower(), en if english else zh) for zh, en in CATEGORIES.items()]
     render('index', SITE_TITLE, t.intro, topics=topics,
            posts=sorted(posts, key=lambda p: not p.pinned))
     render('about', t.about_title, t.about_intro, friends=read_friends(ROOT / 'friends.json'))
     render('archive', t.archive, t.archive_intro, **archive_data(posts, other, english))
+    columns = [
+        {'slug': item.slug, 'name': item.name_en if english else item.name, 'count': len(entries)}
+        for item, entries in visible_series
+    ]
+    render('columns', t.columns, t.columns_intro, columns=columns, generator='column')
+    for item, entries in visible_series:
+        filename = f'column-{item.slug}.html'
+        name = item.name_en if english else item.name
+        if english or item.slug in other_series:
+            alternates = {
+                'zh-CN': public_url(filename), 'en': public_url('en/' + filename),
+                'x-default': public_url(filename),
+            }
+            switch_url = target + filename
+        else:
+            alternates = {'zh-CN': public_url(filename), 'x-default': public_url(filename)}
+            switch_url = 'en/columns.html'
+        render('column', name, t.columns_intro, filename=filename,
+               column={'slug': item.slug, 'name': name, 'count': len(entries)}, entries=entries,
+               generator='column', alternates=alternates, switch_url=switch_url)
     outputs[prefix + 'blog-card.png'] = card(english=english)
     for post in posts:
         original = other[post.slug] if english else post
         outdated = post.modified < original.modified
         if outdated:
             print(f'译文待复核：posts/en/{post.slug}.md')
+        series = series_by_slug.get(post.series) if post.series else None
+        column = {'slug': series.slug, 'name': series.name_en if english else series.name} if series else None
         render('article', post.title, post.summary, post=post, outdated=outdated,
-               is_note=original.category == '笔记', related=related_to(post, posts))
+               is_note=original.category == '笔记', related=related_to(post, posts), column=column)
         outputs[prefix + card_name(post.slug)] = card(post, english=english)
         outputs[f'{prefix}{post.slug}-poster.png'] = poster(post, english=english)
     return outputs
 
 
 def build(posts, translated, *, stats_api=None):
-    outputs = build_feeds(SITE_DIR, posts, archive=True, translations=translated)
-    outputs.update(build_language(posts, translated, english=False, stats_api=stats_api))
-    outputs.update(build_language(translated, posts, english=True, stats_api=stats_api))
+    series_list = read_series(ROOT)
+    check_series(series_list, posts)
+    columns = [item.slug for item in series_list if any(post.series == item.slug for post in posts)]
+    english_columns = [item.slug for item in series_list if any(post.series == item.slug for post in translated)]
+    outputs = build_feeds(SITE_DIR, posts, archive=True, translations=translated,
+                          columns=columns, english_columns=english_columns)
+    outputs.update(build_language(posts, translated, english=False, stats_api=stats_api, series_list=series_list))
+    outputs.update(build_language(translated, posts, english=True, stats_api=stats_api, series_list=series_list))
     return outputs
 
 
@@ -137,19 +176,24 @@ def refresh():
     outputs = build(posts, translated)
     # Retire only pages marked by our generator, in the language that lost its source.
     marker = b'<meta name="generator" content="Trump X. / Markdown">'
+    column_marker = b'<meta name="generator" content="Trump X. / Columns">'
     pages = {SITE_DIR / name for name in outputs if name.endswith('.html')}
     for directory in (SITE_DIR, SITE_DIR / 'en'):
         for path in directory.glob('*.html'):
             if path.name in {'index.html', 'archive.html', 'about.html'}:
                 continue
-            if marker not in path.read_bytes():
+            content = path.read_bytes()
+            if marker in content:
+                if path not in pages:
+                    relative = path.relative_to(SITE_DIR)
+                    for filename in (path.name, card_name(path.stem), f'{path.stem}-poster.png'):
+                        outputs[relative.with_name(filename).as_posix()] = None
+            elif column_marker in content:
+                if path not in pages:
+                    outputs[path.relative_to(SITE_DIR).as_posix()] = None
+            else:
                 if path in pages:
-                    raise ValueError(f'{path.name} 是已有的手写页面，请为文章另选文件名')
-                continue
-            if path not in pages:
-                relative = path.relative_to(SITE_DIR)
-                for filename in (path.name, card_name(path.stem), f'{path.stem}-poster.png'):
-                    outputs[relative.with_name(filename).as_posix()] = None
+                    raise ValueError(f'{path.name} 是已有的手写页面，请另选文件名或调整 series 标识')
     # Anchor exceptions so a public Chinese post never unignores its English draft.
     tracked = ['# Generated by tools/refresh.py', '*.md', *(f'!/{path}' for path in public)]
     # Publish the site and the draft allowlist in the same rollback-safe batch.

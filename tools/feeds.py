@@ -332,22 +332,29 @@ def _build_rss(
     return _xml_bytes(rss)
 
 
-def _sitemap_entries(base, posts, archive):
+def _sitemap_entries(base, posts, archive, columns=None):
     base = public_url(base_url=base)
     latest = max((post.modified for post in posts), default=None)
     yield base, latest
     if archive:
         yield public_url("archive.html", base_url=base), latest
+    if columns is not None:
+        yield public_url("columns.html", base_url=base), None
+        for slug in columns:
+            yield public_url(f"column-{slug}.html", base_url=base), None
     for post in posts:
         yield post.url, post.modified
     yield public_url("about.html", base_url=base), None
 
 
-def _build_sitemap(posts, archive, translations=None, *, english_archive=None) -> bytes:
+def _build_sitemap(posts, archive, translations=None, *, english_archive=None,
+                   columns=None, english_columns=None) -> bytes:
     urlset = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
-    entries = list(_sitemap_entries(SITE_URL, posts, archive))
+    entries = list(_sitemap_entries(SITE_URL, posts, archive, columns))
     if translations is not None:
-        entries.extend(_sitemap_entries(urljoin(SITE_URL, "en/"), translations, english_archive))
+        entries.extend(_sitemap_entries(
+            urljoin(SITE_URL, "en/"), translations, english_archive, english_columns,
+        ))
 
     for location, modified in entries:
         entry = _add(urlset, f"{{{SITEMAP_NAMESPACE}}}url")
@@ -372,6 +379,8 @@ def build_feeds(
     *,
     archive: bool | None = None,
     translations: list[Post] | None = None,
+    columns: list[str] | None = None,
+    english_columns: list[str] | None = None,
 ) -> dict[str, bytes]:
     root = _site_directory(root)
     english_path = root / "en/index.html"
@@ -403,6 +412,8 @@ def build_feeds(
             chinese_archive,
             translations,
             english_archive=english_archive,
+            columns=columns,
+            english_columns=english_columns,
         ),
         "robots.txt": _build_robots(),
     }

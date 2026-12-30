@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 08｜两个人同时认领，谁能成功？ · Trump X.&#39;s Blog</title>
+  <meta name="description" content="用工单状态机、条件更新和幂等回执，看懂两个工程师同时点下认领按钮之后发生了什么。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-08">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-08">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-08">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-08">
+  <meta property="og:title" content="读懂雷鹏 08｜两个人同时认领，谁能成功？">
+  <meta property="og:description" content="用工单状态机、条件更新和幂等回执，看懂两个工程师同时点下认领按钮之后发生了什么。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-08-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 08｜两个人同时认领，谁能成功？">
+  <meta name="twitter:description" content="用工单状态机、条件更新和幂等回执，看懂两个工程师同时点下认领按钮之后发生了什么。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-08-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-08" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 08｜两个人同时认领，谁能成功？</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>两位工程师同时打开同一张待接单，也同时点了「认领」。页面最终只应出现一个处理人，另一位刷新后看到工单已经离开队列。实现这个结果靠的不是「谁网速快」，而是状态机、带版本的条件更新和幂等记录一起守住边界。</p>
+<h2 id="state-machine"><a href="#state-machine">每一步都规定来路和去向</a></h2>
+<p><code>internal/service/ticket_action.go</code> 的 <code>ticketActionDefinitionFor</code> 集中保存动作规则。认领只能从 <code>open</code> 到 <code>in_progress</code>，解决从 <code>in_progress</code> 到 <code>resolved</code>，验收关闭从 <code>resolved</code> 到 <code>closed</code>。退回会回到 <code>in_progress</code>，主管收回会从 <code>in_progress</code> 回到 <code>open</code>。状态值定义在 <code>internal/model/ticket.go</code>。</p>
+<p>认领不是只改一个状态字段。动作还要求四项工程师权限，工单必须处于待接单且没有处理人，申请人不能认领自己的单。请求体由 <code>normalizeTicketAction</code> 校验，必须带 <code>requestId</code> 和至少为 1 的 <code>version</code>。</p>
+<h2 id="concurrency"><a href="#concurrency">版本号让后到的更新失效</a></h2>
+<p>真正的竞争发生在 <code>internal/repository/ticket_repository.go</code> 的 <code>TransitionTicket</code>。它生成的更新条件包含 <code>id</code>、预期 <code>version</code>、来源 <code>status</code>，认领时还要求 <code>assignee_id IS NULL</code> 和 <code>applicant_id</code> 不是当前用户。更新成功时，状态变为 <code>in_progress</code>，版本加一，处理人写入当前用户。</p>
+<p>假设两人都读到版本 1。数据库先执行第一条更新，匹配一行，版本变成 2。第二条更新仍带着版本 1 和 <code>open</code>，此时匹配零行，<code>RowsAffected</code> 为 0。<code>internal/service/ticket_action.go</code> 的 <code>performTicketAction</code> 在同一个事务里更新工单并写入 <code>TicketEvent</code>，所以不会出现「工单已改、时间线没记」或相反的半成品。</p>
+<p>服务层发现未应用后，会进入 <code>resolveTicketActionAfterRace</code> 重新读取。落败者不是赢家，也没有自己的认领事件，最终得到 <code>ErrTicketConflict</code>，或因当前工单已对本人不可见而得到 <code>ErrTicketNotFound</code>。接口仍使用 HTTP 200，调用方看业务码 409 或 404。<code>internal/repository/ticket_integration_test.go</code> 的 <code>TestTicketConditionalClaimUsesIndependentConnections</code> 明确断言两名参与者中只有一个 <code>applied</code>，最终版本为 2。</p>
+<p>事务让工单主记录和时间线保持一致。<code>TicketRepo.Transaction</code> 把 <code>TransitionTicket</code> 与 <code>InsertEvent</code> 包在同一个数据库事务里。任一步失败，数据库都会回滚。事件里的 <code>ReceiptSnapshot</code> 保存当时返回给用户的 <code>id</code>、单号、状态和版本，因此重试可以给出与第一次完全相同的回执。</p>
+<p>竞争结束后，版本号也承担了「刷新」的提示职责。列表和详情都返回当前 <code>version</code>，前端提交动作时原样带回。用户看到版本 1 并提交后，如果另一人已经完成动作，下一次读取会得到版本 2。调用方不应偷偷把请求改成 2 再重放原动作，因为状态可能已经从 <code>open</code> 进入 <code>in_progress</code>，认领规则本身就不允许了。</p>
+<h2 id="idempotency"><a href="#idempotency">回信丢了，再点一次会怎样</a></h2>
+<p>假设小周认领成功，网络却断了。等连接恢复，他带着原请求重试。只要仍有权访问这张单，同一操作重复提交也只生效一次，这就是幂等。<code>FindEventByRequest</code> 按操作者、动作、目标工单和请求标识哈希查找已有事件。找到后，<code>replayTicketAction</code> 比较内容哈希，相同就返回保存的回执。用同一 <code>requestId</code> 配上不同 <code>version</code> 则返回 <code>ErrTicketIdempotencyConflict</code>。</p>
+<p><code>TicketEvent</code> 还有两组唯一索引：同一工单不能出现两个相同版本，同一操作者、动作、目标和请求键也不能重复。数据库唯一约束负责兜底，服务层再回查并回放。因此，换一个 <code>requestId</code> 并提交旧版本是新的竞争，会被版本条件拒绝。正确做法是刷新工单，再基于新状态决定下一步。</p>
+<h2 id="experiment"><a href="#experiment">动手验证</a></h2>
+<p>在仓库根目录运行：</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run TestTicketActionIdempotencyAndStaleVersions
+go test -count=1 ./internal/repository -run TestTicketTransitionUsesVersionStateAndIdentityConditions
+</code></pre>
+<p>运行前预测：首次认领得到版本 2。同一请求原样重试得到相同回执。同键异内容报幂等冲突。新请求标识配旧版本报状态冲突。仓库测试应全部输出 <code>ok</code>。</p>
+<p>想观察真实数据库竞争，可先按 README 准备已迁移的隔离库和 <code>config/config.yaml</code>，再运行：</p>
+<pre><code class="language-powershell">go test -tags=integration -count=1 ./internal/repository -run TestTicketConditionalClaimUsesIndependentConnections
+go test -tags=integration -count=1 ./internal/service -run TestTicketServiceClaimRaceA03
+</code></pre>
+<p>预期都是一名赢家、一条认领事件，最终工单为 <code>in_progress</code>、版本 2。集成测试连接的是配置中的数据库，不要指向生产库。</p>
+<p>读测试时重点看三处断言。<code>applied</code> 统计只能为一，输家不能被算作成功。回读工单时 <code>AssigneeID</code> 必须等于赢家，版本必须从 1 变为 2。事件表中 <code>action = claim</code> 的记录数必须为一。服务层竞争测试还断言只有一个成功回执，另一名工程师得到 <code>ErrTicketNotFound</code>，因为认领后的工单已不再是他的待接单视图。</p>
+<h2 id="quiz"><a href="#quiz">自测</a></h2>
+<ol>
+<li>为什么第二个请求不能把处理人覆盖成自己？</li>
+<li>成功回执丢了，原样重试会不会再生成一条事件？</li>
+<li>输掉竞争后，为什么不能只把 <code>version</code> 改成 2 再认领？</li>
+</ol>
+<p>参考答案：</p>
+<ol>
+<li>两个请求都按版本 1 更新。第一条成功后版本变成 2，第二条的版本、来源状态和空处理人条件不再同时成立，受影响行数为 0。</li>
+<li>不会。相同操作者、动作、目标和 <code>requestId</code> 会找到原事件，内容一致时直接回放保存的回执，数据库唯一索引还会阻止重复事件。</li>
+<li>版本 2 对应的状态已经是 <code>in_progress</code>，并且已有处理人。认领动作只允许从 <code>open</code> 进入 <code>in_progress</code>，应当刷新后按新状态处理。</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/repository/ticket_repository.go#L185">对照源码</a> · <a href="thunderroc-07.html">上一篇</a> · <a href="thunderroc-09.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6">#并发控制</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-08-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-02.html">
+          读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？
+        </a>
+        <a href="thunderroc-03.html">
+          读懂雷鹏 03｜点下 IT 报修，标题去了哪里？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#state-machine">每一步都规定来路和去向</a>
+      <a href="#concurrency">版本号让后到的更新失效</a>
+      <a href="#idempotency">回信丢了，再点一次会怎样</a>
+      <a href="#experiment">动手验证</a>
+      <a href="#quiz">自测</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-08-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-08-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

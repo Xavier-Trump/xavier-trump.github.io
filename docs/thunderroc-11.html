@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 11｜故意让一次维修失败 · Trump X.&#39;s Blog</title>
+  <meta name="description" content="让事件写入失败，看看工单状态、版本和时间线能不能一起退回原位。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-11">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-11">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-11">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-11">
+  <meta property="og:title" content="读懂雷鹏 11｜故意让一次维修失败">
+  <meta property="og:description" content="让事件写入失败，看看工单状态、版本和时间线能不能一起退回原位。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-11-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 11｜故意让一次维修失败">
+  <meta name="twitter:description" content="让事件写入失败，看看工单状态、版本和时间线能不能一起退回原位。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-11-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-11" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 11｜故意让一次维修失败</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>小周点了「提交处理结果」，屏幕上出现一条错误。接下来有两个问题。小林会不会突然收到一张待验收的单？小周再点一次，会不会留下两次维修记录？</p>
+<p>要回答它们，得知道错误发生在哪一步。上次我们讨论过请求已经成功、回信却丢在路上的情况。这次把故障往前挪一点，让程序刚改完工单，准备写时间线时出错。</p>
+<h2 id="arrange"><a href="#arrange">找到替我们按按钮的人</a></h2>
+<p>打开 <code>internal/service/ticket_service_test.go</code>，搜 <code>TestTicketActionEventFailureRollsBack</code>。Go 把以 <code>_test.go</code> 结尾的文件留给测试使用。这里用 <code>newMemoryTicketStore()</code> 在内存里建了一个临时仓库，给真正的 <code>TicketService</code> 使用。测试结束，这份临时数据也就完成了任务。</p>
+<p>读开头十几行，可以在纸上抄下四个数。申请人编号 11，工程师编号 21。工单经历了创建、认领两个动作，此时版本为 2，有两条事件。</p>
+<p>接着是这次实验的开关。</p>
+<pre><code class="language-go">store.eventInsertError = errors.New("injected event failure")
+</code></pre>
+<p>等号右边造了一个错误，左边把它放进临时仓库。等服务尝试插入事件时，仓库就把这份错误交还给服务。平常要碰运气才能撞见的故障，现在每跑一次都能遇到。</p>
+<h2 id="assert"><a href="#assert">先给失败写一张验收单</a></h2>
+<p>假设你只能检查一项，你会查「页面报错」还是「重新打开单子时的状态」？试想程序已经把工单改成待验收，写事件时出了错，也老老实实显示了报错。只检查提示语，测试照样会通过。</p>
+<p>原测试先要求 <code>Resolve</code> 返回错误，又从仓库把单子取出来，逐项检查。程序员把这种对结果的要求叫作断言。</p>
+<ol>
+<li>状态仍是 <code>in_progress</code>。小林还轮不到验收。</li>
+<li>版本仍为 2。小周手里的版本还能用。</li>
+<li>处理人仍是 21。单子还在小周手里。</li>
+<li>时间线仍有两条事件。失败的操作没有留下成功记录。</li>
+</ol>
+<p>把上面任意一项改坏，都会触发 <code>t.Fatalf</code>，测试会停下来，把现场信息打印出来。接下来 <code>store.eventInsertError = nil</code> 清掉故障，小周用相同的 <code>rollback-resolve</code> 请求标识和版本 2 再试。回执的版本应该是多少？</p>
+<h2 id="run"><a href="#run">跑一次看结果</a></h2>
+<p>安装符合仓库 <code>go.mod</code> 要求的 Go，在项目根目录打开终端。首次运行会下载依赖。</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run '^TestTicketActionEventFailureRollsBack$' -v
+</code></pre>
+<p><code>-count=1</code> 让这次运行重新执行测试。<code>-run</code> 后面的表达式用 <code>^</code> 和 <code>$</code> 限定完整名字。<code>-v</code> 打印每个实际运行的用例。输出里要找到下面这两行的开头，耗时可以不同。</p>
+<pre><code class="language-text">=== RUN   TestTicketActionEventFailureRollsBack
+--- PASS: TestTicketActionEventFailureRollsBack
+</code></pre>
+<p>碰到 <code>no tests to run</code> 要回去核对名字。真正执行并通过，就意味着最后的重试拿到了版本 3。失败那次没有消耗一个版本。想在屏幕上亲眼看到数字，可以在编辑器里给最后一个 <code>receipt.Version != 3</code> 所在的判断打断点，用 Go 扩展的 Debug Test 运行，展开 <code>receipt</code>。</p>
+<h2 id="compare"><a href="#compare">换一个故障再猜一次</a></h2>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run '^TestTicketCreateBasicEventAndIdempotentRetry$' -v
+</code></pre>
+<p>这次在同一个文件搜 <code>replayed, err := service.Create</code>。第一回创建已经成功，第二回带着原请求再来。程序要交回第一次那张回执。两次调用之后，只能找到一张工单和一条创建事件。</p>
+<p>两次实验都出现了重试。第一次重试时还欠一次写入，第二次只欠一份回信。合上代码，试着把这个区别讲给小周听。</p>
+<p>最后留一个边界问题。内存里的测试通过，能证明两条真实数据库连接同时抢单也安全吗？这里的临时仓库模拟了事务。要观察数据库如何处理竞争，还得回到第 8 篇的独立连接实验，在迁移好的隔离库上运行。</p>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service_test.go#L1208">对照源码</a> · <a href="thunderroc-10.html">上一篇</a> · <a href="thunderroc-12.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95">#自动化测试</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-11-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-02.html">
+          读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？
+        </a>
+        <a href="thunderroc-03.html">
+          读懂雷鹏 03｜点下 IT 报修，标题去了哪里？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#arrange">找到替我们按按钮的人</a>
+      <a href="#assert">先给失败写一张验收单</a>
+      <a href="#run">跑一次看结果</a>
+      <a href="#compare">换一个故障再猜一次</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-11-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-11-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

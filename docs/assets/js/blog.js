@@ -32,55 +32,81 @@ document.addEventListener('DOMContentLoaded', () => {
   const filters = document.querySelector('.filters');
   if (!filters) return;
 
-  const posts = document.querySelectorAll('.post');
+  const posts = [...document.querySelectorAll('.post')];
   const emptyPosts = document.querySelector('#empty-posts');
-  const all = filters.dataset?.all || '全部';
-  const categories = filters.dataset?.topics;
-  const topics = new Map(categories ? JSON.parse(categories) : [['notes', '笔记'], ['life', '生活趣事']]);
-  const defaults = new Set(topics.values());
-  for (const post of posts) {
-    const label = post.querySelector('.topic').textContent;
-    if (!defaults.has(label)) topics.set('custom-' + label, label);
+  let topics = new Map();
+  try {
+    const entries = JSON.parse(filters.dataset?.topics || '[]');
+    if (Array.isArray(entries)) {
+      for (const entry of entries) {
+        if (Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'string') {
+          topics.set(entry[0], entry[1]);
+        }
+      }
+    }
+  } catch {
+    topics = new Map();
   }
+  if (!topics.size) topics = new Map([['notes', '笔记'], ['life', '生活趣事']]);
+  const columnsLink = filters.querySelector('.filter-link');
   const language = document.getElementById?.('language');
+  const buttons = [];
+  let active = '';
 
   function showPosts(key) {
     const topic = topics.get(key);
     let visibleCount = 0;
     for (const post of posts) {
-      const matches = !topic || post.querySelector('.topic').textContent === topic;
+      const matches = !key || post.dataset.category === topic;
       post.hidden = !matches;
       if (matches) visibleCount += 1;
     }
     if (emptyPosts) emptyPosts.hidden = visibleCount > 0;
-    if (language) language.search = topic ? '?category=' + encodeURIComponent(key) : '';
+    if (language) language.search = key ? '?category=' + encodeURIComponent(key) : '';
   }
 
-  const requested = window.location?.search ? new URLSearchParams(window.location.search).get('category') : '';
-  const selected = topics.has(requested) ? requested : '';
-  for (const [key, topic] of [['', all], ...topics]) {
-    const filter = document.createElement('button');
-    filter.textContent = topic;
-    filter.setAttribute('aria-pressed', key === selected);
-    filter.addEventListener('click', () => {
-      for (const button of filters.children) {
-        button.setAttribute('aria-pressed', button === filter);
-      }
-      showPosts(key);
-      if (window.location?.search) {
-        const url = new URL(window.location.href);
-        if (url.searchParams.has('category')) {
-          if (key) url.searchParams.set('category', key);
-          else url.searchParams.delete('category');
-          try {
-            history.replaceState(history.state, '', url);
-          } catch {
-            // Local file previews may restrict updates to the current URL.
-          }
-        }
-      }
-    });
-    filters.append(filter);
+  function setSelected(key) {
+    active = key;
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.category === key));
+    }
+    showPosts(key);
   }
-  showPosts(selected);
+
+  function readCategory() {
+    const requested = new URLSearchParams(window.location.search).get('category') || '';
+    return topics.has(requested) ? requested : '';
+  }
+
+  function writeUrl(mode) {
+    const url = new URL(window.location.href);
+    if (active) url.searchParams.set('category', active);
+    else url.searchParams.delete('category');
+    if (url.href === window.location.href) return;
+    try {
+      history[mode + 'State'](history.state, '', url);
+    } catch {
+      // Local file previews may restrict updates to the current URL.
+    }
+  }
+
+  for (const [key, topic] of topics) {
+    const filter = document.createElement('button');
+    filter.type = 'button';
+    filter.textContent = topic;
+    filter.dataset.category = key;
+    filter.setAttribute('aria-pressed', 'false');
+    filter.addEventListener('click', () => {
+      setSelected(active === key ? '' : key);
+      writeUrl('push');
+    });
+    buttons.push(filter);
+    filters.insertBefore(filter, columnsLink);
+  }
+
+  const requested = new URLSearchParams(window.location.search).get('category') || '';
+  const selected = topics.has(requested) ? requested : '';
+  setSelected(selected);
+  if (requested && !selected) writeUrl('replace');
+  window.addEventListener('popstate', () => setSelected(readCategory()));
 });

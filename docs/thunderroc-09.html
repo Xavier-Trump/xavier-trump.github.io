@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 09｜表单改了，旧工单为什么还认旧字段？ · Trump X.&#39;s Blog</title>
+  <meta name="description" content="从表单版本号和两份快照讲起，看看工单怎样把提交那一刻的字段原样留住。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-09">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-09">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-09">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-09">
+  <meta property="og:title" content="读懂雷鹏 09｜表单改了，旧工单为什么还认旧字段？">
+  <meta property="og:description" content="从表单版本号和两份快照讲起，看看工单怎样把提交那一刻的字段原样留住。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-09-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 09｜表单改了，旧工单为什么还认旧字段？">
+  <meta name="twitter:description" content="从表单版本号和两份快照讲起，看看工单怎样把提交那一刻的字段原样留住。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-09-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-09" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 09｜表单改了，旧工单为什么还认旧字段？</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>管理员把报修表单里的「设备编号」改成「设备编号新版」并保存。下午再点开上午那张工单，旧标签、旧选项还在，填过的值也没变。表单和工单并没有绑在一条记录上，工单在创建那一刻就给自己留了一份底。</p>
+<p>这类表单不写死在代码里。管理员在表单设计器里改的是一份 JSON：<code>widgetList</code> 里每个控件的 <code>id</code>、<code>type</code> 和 <code>options</code> 决定页面上出现什么字段、能填什么值。</p>
+<p><code>TicketService.Form</code> 返回的就是这份 <code>TicketForm</code>。表单页只负责把 <code>schema</code> 画出来，提交时把 <code>revision</code> 和 <code>values</code> 一起发回 <code>Create</code>。</p>
+<h2 id="revision"><a href="#revision">表单有一个版本号</a></h2>
+<p><code>internal/service/ticket_service.go</code> 的 <code>resolveTicketForm</code> 按当前服务发布版本的 <code>SchemaJSON</code> 生成 <code>model.TicketForm</code>。能通过 <code>internal/service/form_schema.go</code> 的 <code>ParseFormSchema</code> 校验时，<code>Mode</code> 是 <code>custom</code>，<code>Revision</code> 的格式是 <code>&lt;serviceKey&gt;-v&lt;version&gt;-custom-&lt;哈希前 16 位&gt;</code>。没有配置结构时是 <code>basic</code>，结构不合法时降级为 <code>fallback</code>，只给一份空的基础表单。旧 IT 报修走 <code>resolveLegacyITTicketForm</code>，从 <code>itsm.ticket.formId</code> 找到 <code>sys_form.form_content</code>。</p>
+<p><code>ParseFormSchema</code> 的检查很细：<code>widgetList</code> 至少一项，字段 <code>id</code> 要以字母开头，同一份表里不能重名，不能占用 <code>title</code> 这类保留字。控件只认 input、textarea、number、date、select、radio、checkbox 这些类型，选项的值不能重复。服务端重新解析自己保存的 <code>SchemaJSON</code>，不照单全收浏览器传上的结构。表单接口每次也会捎上当前 <code>Revision</code>，页面提交时原样交回。</p>
+<p>默认的 IT 报修还保留了早期配置：<code>itsm.ticket.formId</code> 指向 <code>sys_form</code> 的模板，内容放在 <code>Form.Content</code>。配置为空时是 <code>basic</code>。填的编号无效、模板不存在或结构解析失败时落到 <code>fallback</code>。处于 <code>fallback</code> 时，<code>Create</code> 必须收到 <code>acceptFallback: true</code> 才会受理，免得后台悄悄把表单降级给不知情的申请人。</p>
+<p>这个 Revision 由模板内容算出来，像一枚指纹。模板改一个字，哈希变了，版本号就跟着变。<code>Create</code> 里的 <code>validateTicketCreate</code> 先比较 <code>input.revision</code> 与当前 <code>Revision</code>，对不上就返回 <code>ErrTicketFormChanged</code>。表单在浏览器打开后生效的版本变了，拿旧 Revision 提交的人只会收到「报修表单已变化，请刷新」。</p>
+<h2 id="snapshot"><a href="#snapshot">两张快照记住当时的样子</a></h2>
+<p>假设有个单选字段叫「位置」，选项值 2 代表「整层」。以后把选项 2 改成「会议室」，只存数字 2 的旧单就可能被读错。把选项和值一起保存，查看详情时才知道当时的 2 指哪儿。</p>
+<p><code>internal/model/ticket.go</code> 的 <code>Ticket</code> 除了 <code>FormMode</code>、<code>FormRevision</code>，还有 <code>SchemaSnapshot</code> 和 <code>ValuesSnapshot</code>。<code>validateTicketCreate</code> 校验通过后返回的两段 JSON 原样写进这两列。<code>SchemaSnapshot</code> 是整份表单结构，包括字段标签与选项列表。<code>ValuesSnapshot</code> 是这次填的字段值。<code>ValidateFormValues</code> 只按服务端读到的结构核对，必填、数值范围、日期、选项都对得上，未知字段会被拒绝，多选不许重复。</p>
+<p><code>validateTicketCreate</code> 还按 <code>Mode</code> 区别对待：<code>basic</code> 和 <code>fallback</code> 不接受附加字段，<code>fallback</code> 还要带同意降级的标记。只有 <code>custom</code> 才逐字段校验 <code>values</code>。<code>SchemaSnapshot</code> 是服务端解析后的结构，<code>ValuesSnapshot</code> 是 <code>input.values</code> 序列化后的结果，两段文字和 <code>FormRevision</code> 一起写入 <code>itsm_ticket</code> 的同一行。</p>
+<h2 id="detail"><a href="#detail">详情读的是自己的快照</a></h2>
+<p><code>TicketService.Detail</code> 把 <code>ticket.SchemaSnapshot</code> 和 <code>ticket.ValuesSnapshot</code> 交给 <code>model.TicketDetail</code>，不去读当前模板。所以改的是下一张新单的模板，旧单的字段、标签、选项原封不动。<code>thunderroc-ui/src/views/itsm/index.vue</code> 的 <code>snapshotItems</code> 用 <code>detail.schema.widgetList</code> 找字段，<code>formatSnapshotValue</code> 再按快照里的 <code>optionItems</code> 把值翻回中文选项，多选值用顿号拼起来。历史工单详情页上看到的，其实是提交当时的表单。</p>
+<p><code>validTicketJSON</code> 读不出快照就会直接报错「工单 N 的表单快照无效」，不会偷换今天的模板。</p>
+<h2 id="experiment"><a href="#experiment">动手验证</a></h2>
+<p>在仓库根目录运行：</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run 'Test(TicketCreateCustomValidatesAndSnapshots|TicketFormUsesVersionedReleaseSchemaAndRevision|TicketCreateRechecksReleaseVersionInsideTransaction)'
+</code></pre>
+<p>运行前先预测：旧模板建单时 <code>FormRevision</code> 以 <code>custom-42-</code> 开头。把「设备编号」改成「设备编号新版」后，新 <code>Revision</code> 不再等于旧值，仍拿旧 <code>Revision</code> 提交会得到 <code>ErrTicketFormChanged</code>，第一条工单的快照里没有「设备编号新版」，第二条有。<code>admin-v3-custom-</code> 那条应带 16 位哈希尾巴。事务内重新读取到新版本时，不会留下任何工单或事件。</p>
+<p>想确认断言盯的是快照，可搜第一个测试里 <code>detailValue</code> 那几行：它取第 1 张单的详情，断言 <code>Schema</code> 仍是旧模板，<code>len(detail.Events)</code> 为 1。</p>
+<p>预期输出是 <code>ok</code>，后面带包路径和耗时。实际耗时随机器变化。也可以到 <code>thunderroc-ui</code> 里运行 <code>npm test -- src/views/itsm/index.test.ts -t "历史工单详情按提交时快照显示旧标签"</code>，应能看到旧设备编号、整层与会议室、网络这些旧文案。</p>
+<h2 id="quiz"><a href="#quiz">自测</a></h2>
+<ol>
+<li>填表时管理员发布了新版模板，提交会怎样？</li>
+<li>模板改版后，旧工单详情为什么会显示旧标签？</li>
+<li><code>SchemaSnapshot</code> 和 <code>ValuesSnapshot</code> 各存什么？</li>
+</ol>
+<p>参考答案：</p>
+<ol>
+<li><code>resolveTicketForm</code> 给出的 <code>Revision</code> 变了。<code>validateTicketCreate</code> 发现请求里的旧 <code>Revision</code> 对不上，返回 <code>ErrTicketFormChanged</code>。重新打开表单拿到新版本再提交。</li>
+<li><code>TicketService.Detail</code> 返回工单创建时写入的 <code>SchemaSnapshot</code>，其中的字段标签和选项还是当时的。它不读当前表单。前端 <code>snapshotItems</code> 按这份快照渲染。</li>
+<li>前者是当时的表单结构（<code>widgetList</code>），后者是当时的字段值。两者分列存放，都归这张工单所有。</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service.go#L572">对照源码</a> · <a href="thunderroc-08.html">上一篇</a> · <a href="thunderroc-10.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=%E5%8A%A8%E6%80%81%E8%A1%A8%E5%8D%95">#动态表单</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-09-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-02.html">
+          读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？
+        </a>
+        <a href="thunderroc-03.html">
+          读懂雷鹏 03｜点下 IT 报修，标题去了哪里？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#revision">表单有一个版本号</a>
+      <a href="#snapshot">两张快照记住当时的样子</a>
+      <a href="#detail">详情读的是自己的快照</a>
+      <a href="#experiment">动手验证</a>
+      <a href="#quiz">自测</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-09-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-09-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

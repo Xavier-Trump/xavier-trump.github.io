@@ -75,6 +75,37 @@ npm run dev
 3. 有译文时，在 `posts/en/` 新建同名文件，沿用相同的小节标识和封面，补上英文图片描述及校对日期。[英文稿示例](posts/en/github-pages.md)
 4. 预览满意后运行 `python -B tools/refresh.py`。检查 `git status`，将定稿、封面、`posts/.gitignore` 和 `docs/` 中的生成结果一起提交。
 
+### 专栏
+
+专栏是静态页面，日常维护不用改代码。在仓库根目录的 `series.json` 中按展示顺序登记系列，`slug` 是链接里使用的系列标识，`name` 和 `name_en` 分别是中英文显示名。
+
+```json
+[
+  {"slug": "web-basics", "name": "Web 基础", "name_en": "Web Basics"},
+  {"slug": "writing-club", "name": "写作俱乐部", "name_en": "Writing Club"}
+]
+```
+
+在中文稿的 YAML 头部加一行可选的 `series`，值填 `series.json` 里的 `slug`，这篇稿子就归入这个专栏。改 `series` 可以移动到别的专栏，删掉这一行就移出。改 `series.json` 的 `name` 或 `name_en` 即可修改显示名称，`slug` 和链接保持稳定。如果要改系列标识，需同时修改 `series.json` 的 `slug` 和该系列所有稿件的 `series`。`category` 仍按原来的「笔记」「生活趣事」填写。没有系列时 `series.json` 保持空数组 `[]`，专栏目录显示空状态。
+
+```yaml
+---
+title: 第一课
+description: 一篇新专栏文章
+date: 2026-12-30
+category: 笔记
+series: web-basics
+tags: [建站]
+---
+```
+
+英文稿不要写 `series`，它会继承同名中文稿的归属，英文专栏只统计已有译文的文章。预览时仍把草稿放在仓库外，可同时预览同名中英文草稿。
+
+```powershell
+python -B tools/refresh.py --preview ../next.md
+python -B tools/refresh.py --preview ../next.md --preview-en ../en/next.md
+```
+
 **Cloudflare Pages** 从 `backend/` 执行 `npm run deploy`，会先构建并检查类型，再将静态站与 Functions 一起发布到 `trumpx-blog`。首次发布前需要登录 Wrangler，绑定正式 D1 数据库。有新增迁移时，先运行 `npx wrangler d1 migrations apply DB --remote`。域名使用 [trumpx803.com](https://trumpx803.com/)。
 
 ---

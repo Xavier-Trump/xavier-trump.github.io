@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 05｜一条报修请求怎样从路由走到服务层？ · Trump X.&#39;s Blog</title>
+  <meta name="description" content="盯着一条报修请求，从路由表一路走到 Service，把 Go 的函数、结构体、指针和错误看个明白。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-05">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-05">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-05">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-05">
+  <meta property="og:title" content="读懂雷鹏 05｜一条报修请求怎样从路由走到服务层？">
+  <meta property="og:description" content="盯着一条报修请求，从路由表一路走到 Service，把 Go 的函数、结构体、指针和错误看个明白。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-05-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 05｜一条报修请求怎样从路由走到服务层？">
+  <meta name="twitter:description" content="盯着一条报修请求，从路由表一路走到 Service，把 Go 的函数、结构体、指针和错误看个明白。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-05-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-05" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 05｜一条报修请求怎样从路由走到服务层？</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>POST <code>/itsm/tickets</code> 是提交报修工单的接口。浏览器里点一下「提交」，请求要经过一大串代码才落库。这篇只追一条主线：路由表在哪认路，Handler 怎样接住它，Service 又做了什么。读法很简单，每走一步只问两个问题：现在在哪一层，手上这个值是什么类型。</p>
+<h2 id="route"><a href="#route">路由先认门</a></h2>
+<p>打开 <code>cmd/server/main.go</code>，找到 <code>newRouter</code> 函数。它返回两个值：<code>(*gin.Engine, *service.JobService)</code>，第一个就是 Gin 的引擎。前面 <code>auth := r.Group("")</code> 建了一个需要登录的路由组，<code>auth.Use(...)</code> 给它挂上鉴权中间件。再往下翻，可以看到：</p>
+<pre><code class="language-go">tickets := auth.Group("/itsm/tickets")
+// 省略权限变量和其他路由
+tickets.POST("", createTicket, mine, ticketHandler.Create)
+</code></pre>
+<p>第一行用 <code>:=</code> 声明并赋值新变量 <code>tickets</code>，冒号等号是 Go 的短变量声明，类型由右边的返回值推出来，它只能在函数里用。<code>auth.Group</code> 给这一组路由都加上 <code>/itsm/tickets</code> 的前缀，所以 <code>POST("")</code> 的完整地址就是 <code>/itsm/tickets</code>。<code>POST</code> 后面跟着三个参数，它们都是 <code>gin.HandlerFunc</code>，也就是 <code>func(*gin.Context)</code> 这个函数类型：<code>createTicket</code> 和 <code>mine</code> 由 <code>middleware.RequirePermission(...)</code> 生成，负责检查权限。最后一个 <code>ticketHandler.Create</code> 才是处理请求的函数。它后面没有括号，因为这里要的只是这个函数本身，加上括号就成了当场调用。</p>
+<p>包里的名字首字母大写才能被别的包引用，小写的只在包内可见，例如 <code>writeTicketError</code>、<code>decodeTicketJSON</code> 就只在 handler 包里用。<code>func(*gin.Context)</code> 读作「收一个 <code>*gin.Context</code>、没有返回值」的函数类型。星号写在类型前面表示指针，<code>&amp;</code> 写在值前面表示取地址，这两个符号是一对。<code>gin.Context</code> 装着这一次请求的路径、请求体等信息。</p>
+<h2 id="handler"><a href="#handler">Handler 接住请求</a></h2>
+<p>跳到 <code>internal/handler/ticket_handler.go</code>。<code>TicketHandler</code> 的定义长这样：</p>
+<pre><code class="language-go">type TicketHandler struct {
+	ticketSvc ticketHandlerService
+}
+
+func NewTicketHandler(svc *service.TicketService) *TicketHandler {
+	return &amp;TicketHandler{ticketSvc: svc}
+}
+</code></pre>
+<p><code>struct</code> 是结构体，把几个字段装进一个类型里。大写开头的 <code>TicketHandler</code> 才能被别的包使用。<code>NewTicketHandler</code> 的返回值写成 <code>*TicketHandler</code>，星号说明返回的是指针：<code>&amp;TicketHandler{...}</code> 里的 <code>&amp;</code> 是取地址。字段 <code>ticketSvc</code> 的类型不是具体类型，而是接口 <code>ticketHandlerService</code>。接口只写方法签名，Handler 只关心「能不能调用 <code>Create</code>」。Go 的函数都用 <code>func</code> 开头，依次写名字、参数表、返回值表，最后用花括号包住函数体。参数写成「名字 类型」，类型前面的 <code>model.</code> 表示它来自 model 包。</p>
+<p>真正的入口是方法 <code>func (h *TicketHandler) Create(c *gin.Context)</code>。括号里的 <code>(h *TicketHandler)</code> 叫接收者，可以把方法想成挂在结构体上的函数，<code>h</code> 是一个指针。函数体开头是：</p>
+<pre><code class="language-go">var body model.CreateTicketInput
+if err := decodeTicketJSON(c, &amp;body); err != nil {
+	c.JSON(http.StatusOK, response.ErrorWithCode(422, "请求参数格式错误"))
+	return
+}
+receipt, err := h.ticketSvc.Create(c, &amp;body)
+</code></pre>
+<p><code>var</code> 声明变量，不写初值就是该类型的零值。<code>&amp;body</code> 拿到 <code>body</code> 的地址，<code>decodeTicketJSON</code> 才能把 JSON 写进调用方的变量。如果只写 <code>body</code>，JSON 解码器会因目标不是指针而报错。<code>if err := ...; err != nil</code> 把赋值和判断写在同一行，有错就提前返回。<code>c.JSON(...)</code> 负责把响应写回去。</p>
+<h2 id="service"><a href="#service">Service 和错误</a></h2>
+<p><code>internal/service/ticket_service.go</code> 的 <code>TicketService.Create</code> 签名是：</p>
+<pre><code class="language-go">func (s *TicketService) Create(c *gin.Context, input *model.CreateTicketInput) (*model.TicketReceipt, error) {
+</code></pre>
+<p>Go 的函数可以返回多个值，这里最后一个总是 <code>error</code>，这是约定。开头几行：</p>
+<pre><code class="language-go">raw, err := ticketLoginUser(c)
+if err != nil {
+	return nil, err
+}
+</code></pre>
+<p><code>ticketLoginUser(c)</code> 通过 <code>getLoginUser</code> 去 <code>c.Get("loginUser")</code> 里取登录态，再用 <code>val.(*model.LoginUser)</code> 这样的类型断言把 <code>any</code> 变回具体类型，<code>raw</code> 就是 <code>*model.LoginUser</code>。出错就 <code>return nil, err</code>，让调用者决定怎么办。没有 try/catch，错误本身就是一个值。<code>error</code> 其实是一个接口，只要求实现 <code>Error() string</code> 方法。<code>errors.New("...")</code> 就返回一个实现了它的值。文件顶部用 <code>errors.New("没有访问权限")</code> 造了一批哨兵错误，例如 <code>ErrTicketForbidden</code>。Handler 的 <code>writeTicketError</code> 里 <code>errors.Is(err, service.ErrTicketForbidden)</code> 为真，就回一个业务码 403。<code>errors.Is</code> 会顺着用 <code>%w</code> 包装过的错误链去找。注意 <code>input</code> 也是指针，Service 读的就是 Handler 解出来的同一份数据。</p>
+<p><code>TicketService</code> 通过 <code>TicketRepository</code> 接口访问数据，字段名 <code>repo</code>。它调用 <code>s.repo.Transaction(func(tx repository.TicketStore) error { ... })</code> 把整笔建单放进事务，这里先知道有这回事。</p>
+<p>在 <code>Create</code> 里往下找 <code>hasAllTicketPermissions</code>。登录用户要有「提交报修」和「我申请的」两项权限。接着，服务会按具体服务的授权再查一次，之后才整理请求字段、查找是否已经处理过同一请求。</p>
+<h2 id="lab"><a href="#lab">可执行实验</a></h2>
+<p>先在仓库根目录跑 <code>rg -n 'tickets.POST' cmd/server/main.go</code> 核对路由。再把下面的代码存成 <code>main.go</code>，在空目录里执行 <code>go run main.go</code>。</p>
+<pre><code class="language-go">package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+var ErrForbidden = errors.New("没有访问权限")
+
+type Handler struct{ name string }
+
+func (h *Handler) Rename(s string) { h.name = s }
+func (h Handler) CopyRename(s string) { h.name = s }
+
+func main() {
+	h := &amp;Handler{name: "旧"}
+	h.Rename("新")
+	fmt.Println(h.name)
+	h.CopyRename("另一个")
+	fmt.Println(h.name)
+
+	err := fmt.Errorf("create: %w", ErrForbidden)
+	fmt.Println(errors.Is(err, ErrForbidden), err)
+}
+</code></pre>
+<p><strong>预测</strong>：运行后第二行打印什么？<code>errors.Is</code> 返回什么？<strong>预期</strong>：</p>
+<pre><code>新
+新
+true create: 没有访问权限
+</code></pre>
+<p><strong>解答</strong>：<code>Rename</code> 的接收者是指针，改的是原结构体。<code>CopyRename</code> 的接收者是值，拿到的是拷贝，所以 <code>h.name</code> 没变。<code>%w</code> 把 <code>ErrForbidden</code> 包进新错误，<code>errors.Is</code> 能识别出来。</p>
+<p>把这条路线缩成一行：<code>cmd/server/main.go</code> 的 <code>tickets.POST</code> → <code>TicketHandler.Create</code> → <code>TicketService.Create</code>。三家靠同一个 <code>c *gin.Context</code> 串起来，<code>model.CreateTicketInput</code> 用指针从 Handler 传到 Service。看代码的时候从路由出发，认准点号：左边是包或变量，右边是函数或字段。</p>
+<h2 id="quiz"><a href="#quiz">自测解答</a></h2>
+<ul>
+<li>路由里的 <code>ticketHandler.Create</code> 为什么不加括号？<strong>答</strong>：加上就是当场调用，而路由要的是 <code>func(*gin.Context)</code> 这样的函数值。</li>
+<li><code>decodeTicketJSON(c, &amp;body)</code> 去掉 <code>&amp;</code> 会怎样？<strong>答</strong>：解码器要求传入非空指针。传结构体值会解码失败，Handler 会返回业务码 422。</li>
+<li><code>NewTicketHandler</code> 返回的 <code>*TicketHandler</code> 和 <code>TicketHandler</code> 有什么不同？<strong>答</strong>：前者是指针，大家改的是同一个结构体。后者是值，传给别人只会得到一份拷贝。</li>
+<li>函数返回 <code>(*model.TicketReceipt, error)</code> 时，为什么要先判 <code>err != nil</code>？<strong>答</strong>：Go 的约定是把错误放最后一个返回值，先判错再读结果，出错时前面的返回值通常是 <code>nil</code>。</li>
+</ul>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/handler/ticket_handler.go#L70">对照源码</a> · <a href="thunderroc-04.html">上一篇</a> · <a href="thunderroc-06.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=Go">#Go</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-05-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-02.html">
+          读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？
+        </a>
+        <a href="thunderroc-03.html">
+          读懂雷鹏 03｜点下 IT 报修，标题去了哪里？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#route">路由先认门</a>
+      <a href="#handler">Handler 接住请求</a>
+      <a href="#service">Service 和错误</a>
+      <a href="#lab">可执行实验</a>
+      <a href="#quiz">自测解答</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-05-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-05-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

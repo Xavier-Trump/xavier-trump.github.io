@@ -19,10 +19,12 @@
           </svg>
           {{ t.latest }}
         </h2>
-        <div class="filters" role="group" aria-label="{{ t.filter }}" data-all="{{ t.all }}" data-topics='{{ topics | tojson }}'></div>
+        <div class="filters" role="group" aria-label="{{ t.filter }}" data-topics='{{ topics | tojson }}'>
+          <a class="filter-link" href="columns.html">{{ t.columns }} <span aria-hidden="true">→</span></a>
+        </div>
       </div>
       {% for entry in posts %}
-      <a class="post" href="{{ entry.href }}">
+      <a class="post" href="{{ entry.href }}" data-category="{{ entry.category }}">
         {% if entry.cover %}
         <img class="cover" src="{{ root_path }}{{ entry.cover }}" alt="" loading="lazy">
         {% endif %}

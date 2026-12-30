@@ -1,0 +1,28 @@
+{% extends "base.j2" %}
+{% block main %}
+  <main class="wrap columns-index">
+    {% if columns %}<a class="back" href="index.html">{{ t.back_home }}</a>{% endif %}
+    <div class="columns-head">
+      <h1>{{ t.columns }}</h1>
+      <p>{{ t.columns_intro }}</p>
+    </div>
+    {% if columns %}
+    <ul class="column-list">
+      {% for column in columns %}
+      <li>
+        <a class="column-card" href="column-{{ column.slug }}.html">
+          <span class="column-name">{{ column.name }}</span>
+          <span class="column-count">{{ column.count }} {{ t.column_posts_one if column.count == 1 else t.column_posts }}</span>
+          <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="column-empty">
+      <p>{{ t.columns_empty }}</p>
+      <a class="action" href="index.html">{{ t.back_home }}</a>
+    </div>
+    {% endif %}
+  </main>
+{% endblock %}

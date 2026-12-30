@@ -17,7 +17,7 @@ from labels import CATEGORIES, TAGS
 MARKDOWN = mistune.create_markdown(escape=True, plugins=['table', 'strikethrough'])
 RESERVED_IDS = {'top', 'chapters', 'theme', 'language', 'toc-toggle', 'reading-progress', 'reading-stats',
                 'stale-note', 'poster', 'poster-heading', 'subscribe', 'subscribe-heading'}
-RESERVED_SLUGS = {'index', 'archive', 'about', '404', 'en', 'api', 'assets', 'covers'}
+RESERVED_SLUGS = {'index', 'archive', 'about', 'columns', '404', 'en', 'api', 'assets', 'covers'}
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,7 @@ class Article(Post):
     html: Markup
     headings: list[tuple[str, str]]
     text: str
+    series: str | None = None
 
     @property
     def href(self):
@@ -141,6 +142,11 @@ def read_article(path: Path, *, preview=False):
     cover = cover_path(fields.get('cover'))
     if not isinstance(fields.get('category'), str) or not fields['category'].strip():
         raise ValueError('请填写 category')
+    series = None
+    if 'series' in fields:
+        if not isinstance(fields['series'], str) or not fields['series'].strip():
+            raise ValueError('series 应为非空字符串')
+        series = fields['series'].strip()
     tags = fields.get('tags', [])
     if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
         raise ValueError('tags 应为非空字符串组成的列表')
@@ -155,6 +161,7 @@ def read_article(path: Path, *, preview=False):
         summary=fields['description'].strip(), category=fields['category'].strip(),
         published=published, updated=updated, pinned=fields.get('pinned', False),
         tags=tuple(dict.fromkeys(t.strip() for t in tags)), html=html, headings=headings, text=text,
+        series=series,
     )
 
 
@@ -201,6 +208,8 @@ def translations(root: Path, posts: list[Article], draft: Path | None = None):
         try:
             if 'cover' in fields:
                 raise ValueError('英文稿沿用中文封面，只需填写 cover_alt')
+            if 'series' in fields:
+                raise ValueError('英文稿的 series 由中文稿继承，请不要填写')
             alt = cover_alt(fields, post.cover)
             revision = article_date(fields['source_updated'])
             reviewed = article_date(fields['reviewed'])
@@ -215,6 +224,7 @@ def translations(root: Path, posts: list[Article], draft: Path | None = None):
             summary=fields['description'].strip(), category=CATEGORIES.get(post.category, post.category),
             published=post.published, updated=revision, pinned=post.pinned,
             tags=tuple(TAGS.get(tag, tag) for tag in post.tags), html=html, headings=headings, text=text,
+            series=post.series,
         ))
     return result
 

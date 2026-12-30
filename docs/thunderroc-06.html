@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 06｜工单和它的时间线存在哪两张表里？ · Trump X.&#39;s Blog</title>
+  <meta name="description" content="翻开工单表和事件表，把 SELECT、WHERE、JOIN 练一遍，再看懂 GORM 和事务。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-06">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-06">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-06">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-06">
+  <meta property="og:title" content="读懂雷鹏 06｜工单和它的时间线存在哪两张表里？">
+  <meta property="og:description" content="翻开工单表和事件表，把 SELECT、WHERE、JOIN 练一遍，再看懂 GORM 和事务。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-06-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 06｜工单和它的时间线存在哪两张表里？">
+  <meta name="twitter:description" content="翻开工单表和事件表，把 SELECT、WHERE、JOIN 练一遍，再看懂 GORM 和事务。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-06-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-06" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 06｜工单和它的时间线存在哪两张表里？</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>上一篇沿着请求读了三层代码，这次低头看数据库。先用只读查询找工单，后面的建表实验用独立的 SQLite 内存库。<code>internal/model/ticket.go</code> 里有两个结构体：<code>Ticket</code> 的 <code>TableName()</code> 返回 <code>itsm_ticket</code>，<code>TicketEvent</code> 的 <code>TableName()</code> 返回 <code>itsm_ticket_event</code>。GORM 默认把结构体名变成复数蛇形表名，这里用 <code>TableName</code> 方法直接指定。第一次看数据表，不用背整张表，先找出主键和它跟谁相连。看不懂的英文词先放过，照着一行行读下去就行。</p>
+<h2 id="tables"><a href="#tables">主表与事件表</a></h2>
+<p><code>itsm_ticket</code> 一行就是一张工单。关键列有 <code>id</code>（自增主键）、<code>ticket_no</code>（唯一单号）、<code>title</code>、<code>description</code>、<code>status</code>（取值 <code>open</code>、<code>in_progress</code>、<code>resolved</code>、<code>closed</code>）、<code>version</code>、<code>applicant_id</code>、<code>assignee_id</code>、<code>create_time</code>、<code>update_time</code>。<code>itsm_ticket_event</code> 记时间线：<code>ticket_id</code> 指向工单的 <code>id</code>，<code>version</code>、<code>action</code>、<code>actor_id</code>、<code>from_status</code>、<code>to_status</code>、<code>note</code> 记下每一次动作。两张表靠 <code>ticket_id = id</code> 关联。</p>
+<p>主键 <code>id</code> 不能重复。<code>version</code> 从 1 开始，每做一个动作就加一。<code>applicant_id</code> 是申请人，<code>assignee_id</code> 是经办人，没人接单时是 <code>NULL</code>。<code>create_time</code>、<code>update_time</code> 是创建和最后修改的时间。<code>id</code> 是给程序看的，<code>ticket_no</code> 是给人看的，<code>IT-000001</code> 这种单号由服务层拿自增 id 生成。<code>action</code> 的取值来自 model 的常量，例如 <code>create</code>、<code>claim</code>、<code>resolve</code>、<code>close</code>。<code>from_status</code> 和 <code>to_status</code> 记下这一步从哪个状态改到哪个状态。</p>
+<p>为什么单独放一张事件表？一张工单会被反复处理，每次认领、解决、关闭都要留记录。只改工单表只能看到最新状态，事件表却能一行一行还原整个过程。一张工单对多条事件，这是一对多。</p>
+<p>事件表有两个重要的唯一索引。<code>uk_itsm_ticket_event_version</code> 管 <code>(ticket_id, version)</code>，同一张工单的同一个版本只能有一条事件。<code>uk_itsm_ticket_event_request</code> 管 <code>(actor_id, action, request_key, target_id)</code>，同一个请求标识只生效一次。前者保证版本号不重，后者是重试时的幂等靠山。合适的索引还能帮助数据库缩小查找范围。这些索引写在 GORM 的 <code>uniqueIndex</code> 标签里，启动时的 <code>AutoMigrate</code> 会自动建出来。</p>
+<h2 id="sql"><a href="#sql">三句 SQL</a></h2>
+<p><code>SELECT</code> 挑列，<code>WHERE</code> 过滤行，<code>ORDER BY</code> 排序。<code>SELECT</code> 后面写列名，<code>*</code> 表示所有列。<code>WHERE</code> 后面每个条件为真才留下来。多个条件可用 <code>AND</code>、<code>OR</code> 连接。<code>ORDER BY</code> 默认升序，加 <code>DESC</code> 就是降序。<code>LIMIT 2</code> 只看前两行，<code>OFFSET 1</code> 跳过第一行，列表页的翻页靠的就是它们。</p>
+<pre><code class="language-sql">SELECT id, ticket_no, title, status
+FROM itsm_ticket
+WHERE status = 'open'
+ORDER BY id;
+</code></pre>
+<p><code>JOIN</code> 把另一张表接上来。<code>internal/repository/ticket_repository.go</code> 的 <code>ticketBaseQuery</code> 用了三个 <code>LEFT JOIN</code>，给工单接上申请人、经办人两张 <code>sys_user</code> 和 <code>sys_dept</code> 部门表。简化成纯 SQL：</p>
+<pre><code class="language-sql">SELECT t.ticket_no, t.title, u.nick_name AS applicant_name
+FROM itsm_ticket AS t
+LEFT JOIN sys_user AS u ON u.user_id = t.applicant_id
+WHERE t.status = 'in_progress';
+</code></pre>
+<p><code>LEFT JOIN</code> 保留左表每一行，右表没匹配上就填 <code>NULL</code>。<code>t</code>、<code>u</code> 是表别名，<code>ON</code> 后面写两张表凭什么连起来。<code>AS</code> 给列起新名字。<code>internal/repository/ticket_repository.go</code> 的 <code>ListEventsUpToVersion</code> 也有一条只读查询，翻成 SQL 是 <code>SELECT * FROM itsm_ticket_event WHERE ticket_id = ? AND version &lt;= ? ORDER BY version ASC, id ASC</code>，<code>?</code> 是占位符，执行时才代入数字。</p>
+<h2 id="paper"><a href="#paper">纸上数据，先猜结果</a></h2>
+<p>把下面三行当作 <code>itsm_ticket</code> 的全部数据，<code>assignee_id</code> 空表示 NULL。<code>sys_user</code> 只记 <code>user_id / nick_name</code>：<code>2 王小虎</code>，<code>3 李雷</code>，<code>9 张工</code>。</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>ticket_no</th>
+<th>title</th>
+<th>status</th>
+<th>applicant_id</th>
+<th>assignee_id</th>
+<th>version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>IT-000001</td>
+<td>打印机卡纸</td>
+<td>closed</td>
+<td>2</td>
+<td>9</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IT-000002</td>
+<td>邮箱收不到信</td>
+<td>in_progress</td>
+<td>3</td>
+<td>9</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>IT-000003</td>
+<td>显示器黑屏</td>
+<td>open</td>
+<td>2</td>
+<td>NULL</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>预测</strong>：第一句 SQL 命中哪一行？第二句 SQL 返回哪几列、哪一行？<strong>预期</strong>：第一句只有 <code>3 | IT-000003 | 显示器黑屏 | open</code>。第二句如下：</p>
+<table>
+<thead>
+<tr>
+<th>ticket_no</th>
+<th>title</th>
+<th>applicant_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IT-000002</td>
+<td>邮箱收不到信</td>
+<td>李雷</td>
+</tr>
+</tbody>
+</table>
+<p>接着在 <code>itsm_ticket_event</code> 放七行，列 <code>(ticket_id, version, action, from_status, to_status)</code> 依次是 <code>(1,1,create,'',open)</code>、<code>(1,2,claim,open,in_progress)</code>、<code>(1,3,resolve,in_progress,resolved)</code>、<code>(1,4,close,resolved,closed)</code>、<code>(2,1,create,'',open)</code>、<code>(2,2,claim,open,in_progress)</code>、<code>(3,1,create,'',open)</code>。执行：</p>
+<pre><code class="language-sql">SELECT t.ticket_no, e.version, e.action, e.from_status, e.to_status
+FROM itsm_ticket AS t
+JOIN itsm_ticket_event AS e ON e.ticket_id = t.id
+WHERE t.id = 1
+ORDER BY e.version;
+</code></pre>
+<p><strong>预测</strong>：返回几行？<strong>预期</strong>：4 行，<code>IT-000001</code> 从 <code>1 create</code> 到 <code>4 close</code>，最后的状态和主表 <code>version = 4</code> 对上了。</p>
+<table>
+<thead>
+<tr>
+<th>ticket_no</th>
+<th>version</th>
+<th>action</th>
+<th>from_status</th>
+<th>to_status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IT-000001</td>
+<td>1</td>
+<td>create</td>
+<td></td>
+<td>open</td>
+</tr>
+<tr>
+<td>IT-000001</td>
+<td>2</td>
+<td>claim</td>
+<td>open</td>
+<td>in_progress</td>
+</tr>
+<tr>
+<td>IT-000001</td>
+<td>3</td>
+<td>resolve</td>
+<td>in_progress</td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>IT-000001</td>
+<td>4</td>
+<td>close</td>
+<td>resolved</td>
+<td>closed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lab"><a href="#lab">可执行实验</a></h2>
+<p>把下面的脚本保存成 UTF-8 编码的 <code>lab.sql</code>。在装有 SQLite 命令行的电脑上进入同一目录，运行 <code>sqlite3 :memory: ".read lab.sql"</code>。这个练习只在内存里建两张简化表，退出后数据就消失了。</p>
+<pre><code class="language-sql">CREATE TABLE itsm_ticket (
+  id INTEGER PRIMARY KEY, ticket_no TEXT, title TEXT, status TEXT,
+  applicant_id INTEGER, assignee_id INTEGER, version INTEGER);
+INSERT INTO itsm_ticket VALUES
+  (1,'IT-000001','打印机卡纸','closed',2,9,4),
+  (2,'IT-000002','邮箱收不到信','in_progress',3,9,2),
+  (3,'IT-000003','显示器黑屏','open',2,NULL,1);
+CREATE TABLE sys_user (user_id INTEGER PRIMARY KEY, nick_name TEXT);
+INSERT INTO sys_user VALUES (2,'王小虎'),(3,'李雷'),(9,'张工');
+SELECT t.ticket_no, t.title, u.nick_name AS applicant_name
+FROM itsm_ticket AS t
+LEFT JOIN sys_user AS u ON u.user_id = t.applicant_id
+WHERE t.status = 'in_progress';
+</code></pre>
+<p><strong>预测</strong>：这段脚本最后一行会输出什么？<strong>预期</strong>：<code>IT-000002|邮箱收不到信|李雷</code>。把 <code>LEFT</code> 去掉或把 <code>'in_progress'</code> 换成 <code>'open'</code>，再猜猜结果怎么变。</p>
+<h2 id="gorm"><a href="#gorm">GORM 与事务</a></h2>
+<p>雷鹏这里用 GORM 把 Go 里的方法调用翻译成 SQL。<code>r.db.Where("config_key = ?", key).First(&amp;config)</code> 里的 <code>?</code> 会把参数安全代入，只取一条记录。<code>r.db.Create(ticket)</code> 是 INSERT，成功后自增主键写回 <code>ticket.ID</code>，所以服务层能接着用 <code>fmt.Sprintf("IT-%06d", ticket.ID)</code> 生成单号。<code>r.db.Model(&amp;model.Ticket{}).Where("id = ?", ticketID).UpdateColumn("ticket_no", ticketNo)</code> 只改一列，<code>gorm.Expr("version + 1")</code> 则让数据库自己把版本加一。这些方法最后都看 <code>.Error</code> 判错，用 <code>RowsAffected</code> 看改了几行。表名取自 <code>TableName()</code>，列名取自 <code>gorm:"column:..."</code> 标签，二者的写法不一定相同，比如字段 <code>TicketNo</code> 对应列 <code>ticket_no</code>。</p>
+<p>建单要同时写工单和事件。<code>internal/repository/ticket_repository.go</code> 的 <code>TicketRepo.Transaction</code>：</p>
+<pre><code class="language-go">func (r *TicketRepo) Transaction(fn func(TicketStore) error) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		return fn(NewTicketRepo(tx))
+	})
+}
+</code></pre>
+<p><code>r.db.Transaction</code> 开启事务，把 <code>tx</code> 交给闭包。闭包返回 <code>nil</code> 才提交，返回任何 <code>error</code> 都整体回滚。<code>TicketService.Create</code> 里是 <code>s.repo.Transaction(func(tx repository.TicketStore) error { ... })</code>，依次 <code>tx.InsertTicket(ticket)</code>、<code>tx.UpdateTicketNo(ticket.ID, ticketNo)</code>、<code>tx.InsertEvent(event)</code>，其中一步失败，前面写入的内容也会撤回。内部一律用 <code>tx</code>，不要用 <code>r.db</code>。</p>
+<h2 id="quiz"><a href="#quiz">自测解答</a></h2>
+<ul>
+<li><code>WHERE status = 'open'</code> 和 <code>WHERE status = "open"</code> 一样吗？<strong>答</strong>：标准 SQL 用单引号写字符串，双引号可能被当成标识符，请用单引号。</li>
+<li>为什么事件表要存 <code>version</code>？<strong>答</strong>：它和 <code>ticket_id</code> 组成唯一索引，一条工单每个版本只许一行事件，也对应主表 <code>version</code> 的每次加一。</li>
+<li><code>tx.InsertEvent(event)</code> 返回错误会怎样？<strong>答</strong>：闭包把错误往上传，<code>gorm.DB.Transaction</code> 回滚，前面插入的工单也一起撤销。</li>
+<li>不写 <code>ORDER BY</code> 时，能保证事件按版本顺序返回吗？<strong>答</strong>：不能，数据库不保证返回顺序，要排序就明写 <code>ORDER BY</code>。</li>
+<li><code>LEFT JOIN</code> 和 <code>JOIN</code> 有什么区别？<strong>答</strong>：<code>LEFT JOIN</code> 保留左表没匹配的行并用 NULL 补右表，内层 <code>JOIN</code> 只留两边都匹配的行。</li>
+</ul>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/model/ticket.go#L47">对照源码</a> · <a href="thunderroc-05.html">上一篇</a> · <a href="thunderroc-07.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=SQL">#SQL</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-06-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-02.html">
+          读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？
+        </a>
+        <a href="thunderroc-03.html">
+          读懂雷鹏 03｜点下 IT 报修，标题去了哪里？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#tables">主表与事件表</a>
+      <a href="#sql">三句 SQL</a>
+      <a href="#paper">纸上数据，先猜结果</a>
+      <a href="#lab">可执行实验</a>
+      <a href="#gorm">GORM 与事务</a>
+      <a href="#quiz">自测解答</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-06-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-06-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

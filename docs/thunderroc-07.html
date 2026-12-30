@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 07｜为什么换了账号看不到工单？ · Trump X.&#39;s Blog</title>
+  <meta name="description" content="沿着登录会话、接口权限和数据范围，拆解「工单明明存在却看不到」的三个关卡。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-07">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-07">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-07">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-07">
+  <meta property="og:title" content="读懂雷鹏 07｜为什么换了账号看不到工单？">
+  <meta property="og:description" content="沿着登录会话、接口权限和数据范围，拆解「工单明明存在却看不到」的三个关卡。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-07-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 07｜为什么换了账号看不到工单？">
+  <meta name="twitter:description" content="沿着登录会话、接口权限和数据范围，拆解「工单明明存在却看不到」的三个关卡。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-07-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-07" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 07｜为什么换了账号看不到工单？</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>同一个工单，管理员能看见，工程师却只看到空列表。第一反应容易是「数据丢了」。在雷鹏里，更常见的原因是当前账号没有功能权限，或者权限覆盖不到这张工单所属的部门。登录令牌、角色权限和数据范围是三道分开的门。</p>
+<h2 id="session"><a href="#session">登录时，浏览器拿到了什么</a></h2>
+<p><code>internal/service/login_service.go</code> 的 <code>Login</code> 验证密码后，会调用 <code>resolveUserPermissions</code> 查询启用角色、菜单权限和每个角色的 <code>DataScope</code>，装进 <code>model.LoginUser</code>。<code>internal/service/token_service.go</code> 的 <code>CreateToken</code> 再生成一个 UUID，把整份 <code>LoginUser</code> 存进 Redis，键名是 <code>login_tokens:</code> 加 UUID。</p>
+<p>返回给浏览器的 JWT 并不携带整份权限。它用 HS512 签名，载荷 <code>LoginClaims</code> 里只有会话 UUID、用户名、签发和过期时间。每次请求，<code>internal/middleware/auth.go</code> 的 <code>RequireAuth</code> 先验 JWT，再凭 UUID 从 Redis 取回 <code>LoginUser</code>。所以 JWT 像会员卡号，Redis 会话才是柜台里那张完整的会员资料。</p>
+<p>这也解释了一个容易踩的现象：角色刚改完，旧页面仍按旧权限工作。权限在登录时写进会话，不会随数据库里的角色配置自动更新。重新登录会得到新会话。管理员也可以在「在线用户」里强制下线，<code>internal/service/online_service.go</code> 的 <code>Logout</code> 会删除对应 Redis 键。旧 JWT 即使还在有效期内，也找不到会话了。</p>
+<p>这里用到的 RBAC，翻译过来叫基于角色的访问控制。比如把「待接单」授予工程师角色，再把小周加入这个角色。来了一位新同事，只需要给他分配合适的角色，就能复用这套配置。</p>
+<h2 id="rbac"><a href="#rbac">按钮权限只是第一关</a></h2>
+<p>路由注册在 <code>cmd/server/main.go</code>。例如认领接口前挂了 <code>middleware.RequirePermission(model.TicketPermissionClaim)</code>。<code>internal/middleware/permission.go</code> 调用 <code>LoginUser.HasAnyPermission</code>，<code>*:*:*</code> 直接放行，其余情况要求精确匹配。缺少功能权限时，接口返回业务码 403。</p>
+<p>通过这一关，只代表「能调用这个功能」。工单中心还要按当前服务裁剪职责。<code>internal/service/desk_access.go</code> 的 <code>DeskPrincipal</code> 会保留当前服务发布版本授予的工单权限和角色，避免一个无关的宽角色扩大受理范围。</p>
+<h2 id="scope"><a href="#scope">数据范围决定能看见哪些行</a></h2>
+<p><code>internal/service/ticket_scope.go</code> 的 <code>scopeFor</code> 汇总「授予某项权限的角色」的范围。<code>DataScope</code> 的 1 到 5 分别表示全部、自定义部门、本部门、本部门及以下、仅本人。认领要同时具备待接单、认领、我处理的、提交处理结果四项权限，<code>scopesFor</code> 为每一项求范围，<code>scopesAllow</code> 再逐项求交集。</p>
+<p>在纸上画两个圈。左圈写 101、102，表示小周能看队列和认领的部门。右圈写 102、103，表示他能查看本人处理记录和提交结果的部门。把 102 写在重叠处。101 部门的单子能出现在队列里，但小周接下之后没有权限提交结果，所以认领时还要核对后面两项权限。</p>
+<p>最后，<code>internal/repository/ticket_repository.go</code> 的 <code>applyTicketScope</code> 把范围变成 SQL 条件：部门集合、仅本人，或全部。范围为空就追加 <code>1 = 0</code>，列表自然为零。详情对越界记录统一返回「工单不存在或不可见」，也就是业务码 404，避免通过报错探测别人的工单。</p>
+<h2 id="experiment"><a href="#experiment">动手验证</a></h2>
+<p>在仓库根目录运行：</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run 'Test(CreateToken_StoresSessionInRedis|GetLoginUser_ExpiredSession|TicketScopeClaimIntersectionAndExactRolePermissions|TicketScopeUnionExcludesUnrelatedRoles)'
+</code></pre>
+<p>运行前先预测：会话测试应证明 Redis 键存在，过期会话应读取失败。范围测试中，角色一覆盖部门 101、102，角色二覆盖 102、103，四项权限的交集只应留下 102。无关的全局管理角色不能把认领范围扩大。</p>
+<p>预期输出是 <code>ok</code>，后面带包路径和耗时。实际耗时随机器变化。若失败，先看首个 <code>FAIL</code>，不要把后续报错一起当成独立问题。</p>
+<p>再做一次阅读实验。打开 <code>internal/service/ticket_scope.go</code>，找到 <code>rolesGrantingTicketPermission</code>，再顺着 <code>scopeFor</code> 看它为何只收集「确实授予当前权限」的角色。然后打开 <code>applyTicketScope</code>，对照 <code>AllowAll</code>、<code>DeptIDs</code> 和 <code>AllowSelf</code> 三个字段如何落到查询条件。这样能直接验证：列表为空既可能来自空数据，也可能来自一个合法但覆盖不到数据的范围。</p>
+<h2 id="quiz"><a href="#quiz">自测</a></h2>
+<ol>
+<li>角色已经收回权限，为什么刷新页面仍可能看到认领按钮？</li>
+<li>账号有认领权限，就一定能看到所有待接单吗？</li>
+<li>为什么不可见的工单不直接返回「权限不足」？</li>
+</ol>
+<p>参考答案：</p>
+<ol>
+<li>刷新页面沿用旧 JWT 对应的 Redis 会话，而权限在登录时写入。重新登录，或强制下线旧会话后重新登录。</li>
+<li>不一定。待接单列表按待接单权限和对应范围筛选，还会排除本人申请的单。真正认领时才检查四项权限的范围交集。</li>
+<li><code>ErrTicketNotFound</code> 把「不存在」和「不可见」合并为业务码 404，避免调用者根据不同报错确认某张工单真实存在。</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service_test.go#L620">对照源码</a> · <a href="thunderroc-06.html">上一篇</a> · <a href="thunderroc-08.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=%E6%9D%83%E9%99%90%E7%AE%A1%E7%90%86">#权限管理</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-07-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-02.html">
+          读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？
+        </a>
+        <a href="thunderroc-03.html">
+          读懂雷鹏 03｜点下 IT 报修，标题去了哪里？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#session">登录时，浏览器拿到了什么</a>
+      <a href="#rbac">按钮权限只是第一关</a>
+      <a href="#scope">数据范围决定能看见哪些行</a>
+      <a href="#experiment">动手验证</a>
+      <a href="#quiz">自测</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-07-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-07-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

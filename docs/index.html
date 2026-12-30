@@ -25,8 +25,8 @@
   <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
   <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/dm-serif-text-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=5">
-  <script src="assets/js/blog.js?v=3"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
   <script defer src="assets/js/share.js?v=4"></script>
 </head>
 <body>
@@ -63,9 +63,107 @@
           </svg>
           最新文章
         </h2>
-        <div class="filters" role="group" aria-label="按分类筛选" data-all="全部" data-topics='[["notes", "笔记"], ["life", "生活趣事"]]'></div>
+        <div class="filters" role="group" aria-label="按分类筛选" data-topics='[["notes", "笔记"], ["life", "生活趣事"]]'>
+          <a class="filter-link" href="columns.html">专栏 <span aria-hidden="true">→</span></a>
+        </div>
       </div>
-      <a class="post" href="github-pages.html">
+      <a class="post" href="thunderroc-01.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 01｜网线换了，谁能关掉这张单？</h3>
+          <p>从三楼会议室的一次断网开始，跟着申请人和工程师走完六步，画出自己的第一张业务图。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-02.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？</h3>
+          <p>启动一套本地雷鹏，沿着两个网址追踪浏览器、Nginx 和 Go 各做了哪一步。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-03.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 03｜点下 IT 报修，标题去了哪里？</h3>
+          <p>从工作台的一个链接走进 Vue 页面，跟着报修标题认识变量、对象和响应式。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-04.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 04｜提交报修时，浏览器发了什么？</h3>
+          <p>把一次「提交报修」拆成 HTTP 请求和 JSON 响应，再用浏览器的 Network 面板看一遍。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-05.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 05｜一条报修请求怎样从路由走到服务层？</h3>
+          <p>盯着一条报修请求，从路由表一路走到 Service，把 Go 的函数、结构体、指针和错误看个明白。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-06.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 06｜工单和它的时间线存在哪两张表里？</h3>
+          <p>翻开工单表和事件表，把 SELECT、WHERE、JOIN 练一遍，再看懂 GORM 和事务。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-07.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 07｜为什么换了账号看不到工单？</h3>
+          <p>沿着登录会话、接口权限和数据范围，拆解「工单明明存在却看不到」的三个关卡。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-08.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 08｜两个人同时认领，谁能成功？</h3>
+          <p>用工单状态机、条件更新和幂等回执，看懂两个工程师同时点下认领按钮之后发生了什么。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-09.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 09｜表单改了，旧工单为什么还认旧字段？</h3>
+          <p>从表单版本号和两份快照讲起，看看工单怎样把提交那一刻的字段原样留住。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-10.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 10｜5000 元和 5001 元，为什么审批人不同？</h3>
+          <p>用一笔采购申请串起流程定义、流程实例和待办任务，再看排他网关怎样按金额挑一条路。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-11.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 11｜故意让一次维修失败</h3>
+          <p>让事件写入失败，看看工单状态、版本和时间线能不能一起退回原位。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="thunderroc-12.html" data-category="笔记">
+        <div>
+          <div class="meta"><time datetime="2026-12-30">2026-12-30</time><span class="topic">笔记</span></div>
+          <h3>读懂雷鹏 12｜请 AI 加五颗星之前，我要先写什么？</h3>
+          <p>用工单满意度做一次结课练习，从含糊的需求写到测试、代码审查和上线验收。</p>
+        </div>
+        <svg class="arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="post" href="github-pages.html" data-category="笔记">
         <img class="cover" src="covers/github-pages.webp" alt="" loading="lazy">
         <div>
           <div class="meta"><time datetime="2026-12-27">2026-12-27</time><span class="topic">笔记</span></div>

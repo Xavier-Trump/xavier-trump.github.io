@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 03｜点下 IT 报修，标题去了哪里？ · Trump X.&#39;s Blog</title>
+  <meta name="description" content="从工作台的一个链接走进 Vue 页面，跟着报修标题认识变量、对象和响应式。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-03">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-03">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-03">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-03">
+  <meta property="og:title" content="读懂雷鹏 03｜点下 IT 报修，标题去了哪里？">
+  <meta property="og:description" content="从工作台的一个链接走进 Vue 页面，跟着报修标题认识变量、对象和响应式。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-03-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 03｜点下 IT 报修，标题去了哪里？">
+  <meta name="twitter:description" content="从工作台的一个链接走进 Vue 页面，跟着报修标题认识变量、对象和响应式。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-03-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-03" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 03｜点下 IT 报修，标题去了哪里？</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>工作台上的「IT 报修」是一个链接。点下去，地址栏多了 <code>?view=mine&amp;create=1</code>，同一个 Vue 页面切到了新建报修。跟着「标题」走一遍，可以碰到 JavaScript 的变量、对象和 Vue 的响应式。先看地址怎么变，再看这个字符串怎样从输入框走进一个对象，最后看 Vue 为什么能在你打字时立刻改字数。</p>
+<h2 id="entry"><a href="#entry">地址里的两个开关</a></h2>
+<p><code>thunderroc-ui/src/views/dashboard/index.vue</code> 的模板里，<code>&lt;router-link class="repair-entry"&gt;</code> 的 <code>:to</code> 来自 <code>serviceTicketLink(selectedServiceKey, { view: 'mine', create: '1' })</code>。<code>serviceTicketLink</code> 对 IT 服务返回 <code>{ path: '/itsm/tickets', query }</code>，渲染出的地址就是 <code>/itsm/tickets?view=mine&amp;create=1</code>。能否看到这个入口由 <code>canCreateTicket</code> 决定，服务要启用、允许新建并开放 <code>mine</code> 视图。</p>
+<p>进到 <code>thunderroc-ui/src/views/itsm/index.vue</code>，<code>syncFromRoute</code> 监听 <code>route.query</code>，<code>applyQuery</code> 把它写进页面状态。<code>screenFromQuery</code> 看到 <code>query.create === '1'</code> 就返回 <code>'create'</code>。路由键一变化，<code>enterCreate</code> 被调用，再经 <code>loadForm</code> 和 <code>api/ticket.ts</code> 的 <code>getTicketForm</code> 取回报修表单。地址里没有另一个 HTML 文件，页面组件还是 <code>itsm/index.vue</code>，只是查询参数不同。<code>syncFromRoute</code> 的 <code>watch</code> 带了 <code>immediate: true</code>，直接刷新这个网址也会进入新建报修。<code>canonicalQuery</code> 还会检查当前账号有没有新建权限，没有就把 <code>create</code> 去掉。</p>
+<h2 id="variable"><a href="#variable">标题为什么要写成 title.value</a></h2>
+<p>标题在 <code>itsm/index.vue</code> 里能找到下面两行声明：</p>
+<pre><code class="language-ts">const title = ref('')
+const titleLimit = 80
+</code></pre>
+<p>JavaScript 里用 <code>let</code> 声明的变量可以重新赋值，<code>const</code> 声明的不能。数字、字符串、布尔值这类基本类型的值直接存在变量里。对象保存的是一份引用，两个变量可以指向同一个对象，改了这个对象，两边都会看到。<code>ref('')</code> 是一个对象，字符串藏在它的 <code>value</code> 里，脚本里要写 <code>title.value</code>。模板会自动解包，所以输入框只写 <code>v-model="title"</code>。用 <code>title.value = '新标题'</code> 赋值，读 <code>title.value</code> 就得到刚写入的字符串。</p>
+<p>TypeScript 在 JavaScript 上加类型标注，编辑器能在写错字段名时提醒，运行前它会被擦掉。它会从 <code>ref('')</code> 推断出 <code>Ref&lt;string&gt;</code>，也可以像 <code>ticketForm</code> 那样写 <code>ref&lt;TicketForm | null&gt;(null)</code> 标清楚类型。变量名也要让人一眼看出装的是什么，<code>title</code> 比 <code>a</code> 好读得多。</p>
+<h2 id="object"><a href="#object">对象把字段收在一起</a></h2>
+<p><code>thunderroc-ui/src/types/ticket.ts</code> 的 <code>CreateTicketInput</code> 用 interface 描述一个对象的形状：<code>requestId</code>、<code>title</code>、<code>description</code>、<code>revision</code>、<code>values</code>。对象是一组键值对，一个名字对着一份值。类型只在编译时检查，运行时是 <code>submitCreate</code> 里拼出的普通对象：</p>
+<pre><code class="language-ts">const payload: CreateTicketInput = {
+  requestId: createRequestId,
+  title: title.value.trim(),
+  description: description.value.trim(),
+  revision: ticketForm.value.revision,
+  values: ticketForm.value.mode === 'custom' ? cloneJson(values.value) : {},
+}
+</code></pre>
+<p>字段用点号读。<code>ticketForm</code> 是 ref，套在它里面的 <code>value</code> 才是带 <code>revision</code> 的对象，所以写成 <code>ticketForm.value.revision</code>。对象里的值可以是字符串、数字、<code>null</code>，也可以是另一个对象或数组。<code>payload.values</code> 平时是空对象 <code>{}</code>，只有 <code>ticketForm.value.mode === 'custom'</code> 时才放自定义模板里填的字段。访问不存在的属性只会得到 <code>undefined</code>，不会报错，接着调用 <code>.trim()</code> 才会报错。</p>
+<h2 id="reactivity"><a href="#reactivity">响应式会自己更新</a></h2>
+<p><code>v-model="title"</code> 把输入框接到 <code>title</code>。每敲一下，<code>title.value</code> 变了，模板里读它的地方就重新渲染：字数用 <code>codePointLength(title.trim())</code>（<code>Array.from</code> 来数，不是 <code>.length</code>）显示，超过 80 个字时变红。</p>
+<p>校验函数 <code>validateCreateFields</code> 也读 <code>title.value.trim()</code>，空值时执行 <code>createErrors.title = '请输入报修标题'</code>。<code>createErrors</code> 来自 <code>reactive&lt;Record&lt;string, string&gt;&gt;({ title: '', description: '' })</code>，改它的属性，<code>v-if="createErrors.title"</code> 的错误文字就会出来。<code>ref</code> 适合装一个值，<code>reactive</code> 适合装一组字段。</p>
+<p>Vue 会把渲染时读到的值记成依赖，依赖变了才重新执行用到它的那一小块，不用手写「改完文字再刷新」。模板里的双大括号 <code>{{ }}</code> 把变量值插进文字，<code>:disabled</code> 这类带冒号的属性也会跟着变量走。<code>canCreateTicket</code> 这样的 <code>computed</code> 读其他响应式变量并缓存结果，依赖更新时自动重算。</p>
+<p>标题的路线到这里就清楚了：输入框的字符串 → <code>title.value</code> → <code>validateCreateFields</code> 校验 → <code>payload.title</code> → <code>createTicket</code> 发出。</p>
+<h2 id="experiment"><a href="#experiment">动手验证</a></h2>
+<p>先在测试环境打开「IT 报修」，在标题框里输入「 打印机无法连接 」，两边各留一个空格。猜猜计数是 7 还是 9？页面用 trim() 去掉首尾空白后再数，所以你会看到 7 / 80。删掉正文只留空格，点提交，看看校验提示。</p>
+<p>想看工作台怎么判断入口权限，可以安装 Node.js 24，在仓库根目录运行下面的命令。首次进入前端目录后，先执行一次 <code>npm ci</code> 安装项目依赖。</p>
+<pre><code class="language-powershell">cd thunderroc-ui
+npx vitest run src/views/dashboard/index.test.ts -t "建单入口必须同时具有 create 与 mine 权限"
+</code></pre>
+<p>运行前预测：只有 <code>itsm:ticket:create</code> 时工作台不显示工单面板。再有 <code>itsm:ticket:mine</code> 后出现「IT 报修」，链接是 <code>/itsm/tickets?view=mine&amp;create=1</code>，页面不出现「待接单」。预期输出含 <code>Test Files 1 passed (1)</code> 和 <code>Tests 1 passed | 18 skipped (19)</code>。耗时随机器变化。<code>-t</code> 后的文字要和测试文件里 <code>it(...)</code> 的描述一字不差，<code>18 skipped</code> 是同一文件里没跑的其余用例。测试文件是 <code>thunderroc-ui/src/views/dashboard/index.test.ts</code>。它用 Vue Test Utils 挂载页面，并替换掉请求函数，不需要真实后端。</p>
+<p>把刚才的实验倒过来想。假如字数统计去掉了 trim()，提交时仍然保留它，就会出现「页面显示 9 个字符，服务器只收到 7 个」的差异。查这种问题，先找显示和提交各自在哪里读标题。</p>
+<h2 id="quiz"><a href="#quiz">自测</a></h2>
+<ol>
+<li><code>title</code> 是 ref，为什么模板里写 <code>title</code> 而不是 <code>title.value</code>？</li>
+<li>改 <code>createErrors.title</code> 后，红字提示为什么会自己出现？</li>
+</ol>
+<p>参考答案：</p>
+<ol>
+<li>模板会自动解包 ref，<code>v-model="title"</code> 绑定的就是 <code>title.value</code> 里的字符串。在 <code>&lt;script setup&gt;</code> 的代码里访问才要写 <code>.value</code>。</li>
+<li><code>createErrors</code> 是 <code>reactive</code> 对象，模板读过 <code>createErrors.title</code>，赋值后 Vue 重新渲染依赖它的节点，<code>v-if</code> 的 <code>&lt;p&gt;</code> 就显示出来。</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/thunderroc-ui/src/views/itsm/index.vue#L2083">对照源码</a> · <a href="thunderroc-02.html">上一篇</a> · <a href="thunderroc-04.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=Vue">#Vue</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-03-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-02.html">
+          读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？
+        </a>
+        <a href="thunderroc-04.html">
+          读懂雷鹏 04｜提交报修时，浏览器发了什么？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#entry">地址里的两个开关</a>
+      <a href="#variable">标题为什么要写成 title.value</a>
+      <a href="#object">对象把字段收在一起</a>
+      <a href="#reactivity">响应式会自己更新</a>
+      <a href="#experiment">动手验证</a>
+      <a href="#quiz">自测</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-03-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-03-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

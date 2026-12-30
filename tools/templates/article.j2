@@ -2,7 +2,10 @@
 {% block main %}
   <main class="wrap reading">
     <article data-note="{{ 'true' if is_note else 'false' }}">
-      <a class="back" href="archive.html">{{ t.back }}</a>
+      <div class="article-links">
+        <a class="back" href="archive.html">{{ t.back }}</a>
+        {% if column %}<a class="back column-link" href="column-{{ column.slug }}.html">{{ t.column_back }}{{ column.name }}</a>{% endif %}
+      </div>
       <h1>{{ post.title }}</h1>
       <div class="meta">
         <time datetime="{{ post.published.date() }}">{{ date_label(post.published) }}</time>

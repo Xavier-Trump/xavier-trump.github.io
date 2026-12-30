@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN" data-copied="已复制" data-manual-copy="复制失败，请手动复制">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？ · Trump X.&#39;s Blog</title>
+  <meta name="description" content="启动一套本地雷鹏，沿着两个网址追踪浏览器、Nginx 和 Go 各做了哪一步。">
+  <link rel="canonical" href="https://trumpx803.com/thunderroc-02">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-02">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-02">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/thunderroc-02">
+  <meta property="og:title" content="读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？">
+  <meta property="og:description" content="启动一套本地雷鹏，沿着两个网址追踪浏览器、Nginx 和 Go 各做了哪一步。">
+  <meta property="og:image" content="https://trumpx803.com/thunderroc-02-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？">
+  <meta name="twitter:description" content="启动一套本地雷鹏，沿着两个网址追踪浏览器、Nginx 和 Go 各做了哪一步。">
+  <meta name="twitter:image" content="https://trumpx803.com/thunderroc-02-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/rss.xml">
+  <link rel="icon" href="assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <script src="assets/js/blog.js?v=4"></script>
+  <script defer src="assets/js/share.js?v=4"></script>
+  <script defer src="assets/js/reading-stats.js?v=3"></script>
+  <script defer src="assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · 首页"><img src="assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="location">文章</a>
+      <a href="about.html">关于</a>
+      <a id="language" class="language" href="en/archive.html?from=thunderroc-02" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="文章目录">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>本文目录</span>
+      </button>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← 全部文章</a>
+<a class="back column-link" href="column-thunderroc.html">← 返回专栏：读懂雷鹏</a>      </div>
+      <h1>读懂雷鹏 02｜输入 8088，为什么 Go 收到的是 8080？</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">2026-12-30</time>
+        <span class="topic">笔记</span>
+        <span id="reading-stats"></span>
+      </div>
+      <p id="stale-note" hidden>这篇笔记已有半年多没更新，部分操作步骤可能随软件版本发生变化。</p>
+      <div class="prose">
+        <p>在浏览器里打开 <code>http://127.0.0.1:8088/</code>，雷鹏给你一个页面。在后面接上 <code>dev-api/health</code>，屏幕上只剩一小段文字。这两个地址只差一截路径，最后接活的却是两个程序。</p>
+<h2 id="url"><a href="#url">先把地址拆开</a></h2>
+<p><code>http</code> 约定了浏览器和服务怎么对话。<code>127.0.0.1</code> 指向你手上这台电脑。电脑上很多程序可以同时等着收消息，端口号 <code>8088</code> 指明消息送到哪里。最后的 <code>/</code> 或 <code>/dev-api/health</code> 是交给对方的路径。</p>
+<p>在项目根目录找到 <code>compose.full.yml</code>。Docker 把程序和运行它需要的东西装进一个个隔离的容器。Compose 用这份清单把四个服务组织起来。</p>
+<ul>
+<li><code>web</code> 运行 Nginx，把页面、样式和脚本交给浏览器，也负责转发接口请求。</li>
+<li><code>backend</code> 运行 Go 服务，判断谁能认领一张单，处理结果该写到哪里。</li>
+<li><code>mariadb</code> 保存工单、用户和操作记录。配置中的 <code>mariadb_data</code> 是存放数据库文件的数据卷。</li>
+<li><code>redis</code> 保存登录会话等数据，后端可以用它快速查询当前登录信息。</li>
+</ul>
+<p>在文件里搜 <code>depends_on</code>。数据库和 Redis 先通过健康检查，后端才启动。后端通过检查后，Web 再跟上。第一次启动要是停在中间，顺着这个顺序就知道先查谁。</p>
+<h2 id="start"><a href="#start">在自己的电脑上跑一遍</a></h2>
+<p>以下操作面向全新的本地练习环境。已经有一套能用的环境，可以直接跳到下一节。安装好 Git 和带 Compose 的 Docker Desktop，启动 Docker Desktop，在 PowerShell 里逐行运行。已有源码时直接进入仓库根目录。</p>
+<pre><code class="language-powershell">git clone https://github.com/ThunderRocLabs/ThunderRoc.git
+cd ThunderRoc
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+</code></pre>
+<p>给 <code>TROS_DB_ROOT_PASSWORD</code>、<code>TROS_DB_PASSWORD</code>、<code>TROS_REDIS_PASSWORD</code> 分别填不同的随机密码。<code>TROS_TOKEN_SECRET</code> 用至少 32 个随机英文字母和数字，<code>TROS_ADMIN_PASSWORD</code> 用 12 至 20 个随机英文字母和数字。保存到本机，首次登录要用最后一项。若默认端口已占用，可以把 <code>WEB_PORT</code> 改成空闲端口，下文的 8088 也跟着换。</p>
+<pre><code class="language-powershell">docker compose -p thunderroc-study -f compose.full.yml up -d --build
+docker compose -p thunderroc-study -f compose.full.yml ps
+</code></pre>
+<p><code>-p</code> 给练习环境起名，<code>-f</code> 选择配置文件，<code>--build</code> 先构建镜像，<code>-d</code> 让服务在后台运行。等四个服务都显示 <code>healthy</code> 再继续。以后要查这套环境，记得沿用同一个名字。</p>
+<h2 id="trace"><a href="#trace">在浏览器里找两份回信</a></h2>
+<p>按 F12 打开「网络 / Network」，选 All，访问首页。点开类型为 document 的请求，看 Response。这里可以找到 HTML 和脚本引用。浏览器再下载并运行 JavaScript，Vue 才能画出可以输入账号的界面。用 <code>admin</code> 和刚设置的管理员密码登录后，工作台还会请求业务数据。</p>
+<p>另开一页访问 <code>http://127.0.0.1:8088/dev-api/health</code>。先猜它还会下载一套页面吗？预期响应如下。</p>
+<pre><code class="language-json">{"code":200,"msg":"操作成功"}
+</code></pre>
+<p>把第二个请求画在纸上，就能解释开头的三个端口。</p>
+<pre><code class="language-text">本机 8088   →  web 容器 80         /dev-api/health
+Nginx 转发  →  backend 容器 8080   /health
+</code></pre>
+<p><code>thunderroc-ui/nginx.conf</code> 里的 <code>location /dev-api/</code> 选中这类请求。<code>proxy_pass</code> 地址末尾的斜杠让匹配到的前缀被 <code>/</code> 替换。文件里写的主机是 <code>127.0.0.1</code>，再看同目录的 <code>Dockerfile</code>，构建镜像时它会把主机换成 <code>backend</code>。Go 在 <code>cmd/server/main.go</code> 里注册的路径正是 <code>/health</code>。</p>
+<h2 id="diagnose"><a href="#diagnose">一道排障题</a></h2>
+<p>首页能开，健康检查也成功，能据此断定小林一定可以报修吗？打开 <code>main.go</code> 搜 <code>func health</code>。它直接返回成功，整个函数没有尝试登录或写入一张单。要验证小林的权限，得让他实际提交一次。</p>
+<p>如果连健康检查都失败，先看 <code>ps</code> 的状态，再看最近的日志。练习结束可以停止容器，下次用相同参数执行 <code>up</code> 恢复。</p>
+<pre><code class="language-powershell">docker compose -p thunderroc-study -f compose.full.yml logs --tail 50 web backend
+docker compose -p thunderroc-study -f compose.full.yml stop
+</code></pre>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/compose.full.yml">对照源码</a> · <a href="thunderroc-01.html">上一篇</a> · <a href="thunderroc-03.html">下一篇</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+        <a href="archive.html?tag=Docker">#Docker</a>
+      </div>
+      <div class="article-end">
+        <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-02-poster.png">分享海报</a>
+          <textarea readonly hidden rows="2" aria-label="文章地址"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>相关文章</h2>
+        <a href="thunderroc-01.html">
+          读懂雷鹏 01｜网线换了，谁能关掉这张单？
+        </a>
+        <a href="thunderroc-03.html">
+          读懂雷鹏 03｜点下 IT 报修，标题去了哪里？
+        </a>
+        <a href="thunderroc-04.html">
+          读懂雷鹏 04｜提交报修时，浏览器发了什么？
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="文章目录">
+      <img class="notebook" src="assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>本文目录</strong>
+      <a href="#url">先把地址拆开</a>
+      <a href="#start">在自己的电脑上跑一遍</a>
+      <a href="#trace">在浏览器里找两份回信</a>
+      <a href="#diagnose">一道排障题</a>
+      <a href="#top" class="to-top" hidden>回到顶部 ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">分享海报</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <img src="thunderroc-02-poster.png" alt="文章海报，含扫码阅读原文的二维码" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>长按上方海报，选择“保存图片”</p>
+    <a class="action" download href="thunderroc-02-poster.png" data-full-size="查看高清原图">保存海报</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="版权声明"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="sitemap.xml">网站地图</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">本站源码 <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">订阅博客</h2>
+      <button aria-label="关闭">×</button>
+    </form>
+    <p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="订阅地址">https://trumpx803.com/rss.xml</textarea>
+      <button class="action" data-copy="rss">复制地址</button>
+      <a href="rss.xml">打开 RSS 文件</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>
