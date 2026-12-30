@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, Vue]
+tags: [ThunderRoc]
 ---
 
 工作台上的「IT 报修」是一个链接。点下去，地址栏多了 `?view=mine&create=1`，同一个 Vue 页面切到了新建报修。跟着「标题」走一遍，可以碰到 JavaScript 的变量、对象和 Vue 的响应式。先看地址怎么变，再看这个字符串怎样从输入框走进一个对象，最后看 Vue 为什么能在你打字时立刻改字数。

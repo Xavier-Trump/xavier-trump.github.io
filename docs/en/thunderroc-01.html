@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 01: Who Can Close a Ticket? · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Start with a network outage in a third-floor meeting room, follow the applicant and the engineer through six steps, and draw your first business diagram.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-01">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-01">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-01">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-01">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-01">
+  <meta property="og:title" content="Understanding ThunderRoc 01: Who Can Close a Ticket?">
+  <meta property="og:description" content="Start with a network outage in a third-floor meeting room, follow the applicant and the engineer through six steps, and draw your first business diagram.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-01-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 01: Who Can Close a Ticket?">
+  <meta name="twitter:description" content="Start with a network outage in a third-floor meeting room, follow the applicant and the engineer through six steps, and draw your first business diagram.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-01-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-01.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["roles", "timeline", "evidence", "practice"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 01: Who Can Close a Ticket?</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>ThunderRoc is an enterprise collaboration platform I built with AI. Here’s a question I want to be able to answer. Suppose someone points at the screen and asks me, “The engineer already clicked Resolved. Why is there still a ticket sitting there?” Can I explain why?</p>
+<p>I will start with a network cable and learn what I built all over again. The example is the repair ticket in ThunderRoc’s test code: “The third-floor meeting room cannot connect to the intranet.”</p>
+<p>This series has 12 posts. The first four follow the applicant, from opening a page to the browser sending a request. The middle four follow that request and see how Go accepts a ticket, how the database keeps its records, and how two people race to claim a ticket. The last four apply this knowledge to a form redesign, a purchase approval flow, reproducing a fault, and designing a new feature. After each post, add one stroke to the diagram on your paper.</p>
+<h2 id="roles"><a href="#roles">Sketch the Two Roles</a></h2>
+<p>On the left of the paper, write “Lin, the applicant”. On the right, write “Zhou, the engineer”. In the middle, draw a sticky note with the location, the fault, and a ticket number you make up. From here on, the two people always talk about the same ticket.</p>
+<p>Zhou replaces the network cable, and the network icon on the computer comes back. He writes “Replaced the network cable” in the resolution. Lin goes back to the meeting room, opens the internal portal, and the page is still spinning.</p>
+<p>If Zhou could close the ticket right then, what would Lin do now? Fill in the repair request again, or scroll through the chat history to find Zhou? ThunderRoc leaves that decision to Lin, who can reproduce the original problem. After Zhou submits the resolution, the ticket moves to “Awaiting confirmation”. Lin can confirm the fix, or give a reason and return it.</p>
+<h2 id="timeline"><a href="#timeline">Keep a Record of Every Change</a></h2>
+<p>Cover the record below first and work through it yourself. After Lin returns the ticket, Zhou reconfigures the network, and this time Lin gets the portal to open. How many actions does each of them take?</p>
+<pre><code class="language-text">v1   Lin submits the ticket      open          Waiting
+v2   Zhou claims it              in_progress   In progress
+v3   Zhou submits a fix          resolved      Awaiting confirmation
+v4   Lin sends it back           in_progress   In progress
+v5   Zhou submits another fix    resolved      Awaiting confirmation
+v6   Lin confirms the fix        closed        Closed
+</code></pre>
+<p>Each of them takes three actions. The version number on the left keeps climbing, but the status on the right can repeat. Looking only at “In progress”, you cannot tell whether this is the first repair or a ticket that was returned after an acceptance check. To answer that question, you have to look through the timeline.</p>
+<p>One more detail. Version 4 lands back in Zhou’s hands, so he skips the step of claiming the ticket again. “Open” appears again only when a supervisor returns an in-progress ticket to the queue. Label your arrows with verbs as you draw, and the two paths are hard to confuse.</p>
+<p><a href="../assets/images/thunderroc/en/thunderroc-01.svg"><img alt="After the applicant submits, the engineer claims the ticket and sends it for confirmation. A return goes back to the original engineer. Only a supervisor’s requeue puts it back in the queue." src="../assets/images/thunderroc/en/thunderroc-01.svg"/></a></p>
+<h2 id="evidence"><a href="#evidence">Look in the Repository for Evidence</a></h2>
+<p>Open the test file below and press Ctrl+F to search for <code>TestTicketFullLifecycleActionsAndEvents</code>. A test is code that walks the program through the flow on our behalf and compares the results with what it expects. For now, skip the symbols you do not understand and circle only the six verbs.</p>
+<pre><code class="language-text">createBasicTicketForTest → Claim → Resolve → Return → Resolve → Close
+</code></pre>
+<p>After the first <code>Resolve</code>, search for <code>AllowedActions</code>. It shows the actions the current viewer can take. The applicant sees two of them, <code>TicketActionReturn</code> and <code>TicketActionClose</code>. Write them next to the two arrows at version 3 on your paper. <a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service_test.go#L951">Ticket lifecycle test</a></p>
+<p>These notes are based on ThunderRoc version <code>2fd8ee8</code>. All file paths that follow are relative to the project root. Open the whole project in your editor, press Ctrl+P and enter a path, then press Ctrl+F to search for a function name, and you can read along.</p>
+<h2 id="practice"><a href="#practice">Replay It in Two Windows</a></h2>
+<p>When you have a test environment, follow the project instructions to give two test accounts the applicant and handler permissions, and sign in again. Use a normal window for one account and an incognito window for the other, so switching accounts does not overwrite the same login information. If you have not started the project yet, read the next post first and come back to this. <a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/README.md#%E8%B7%91%E9%80%9A-it-%E6%8A%A5%E4%BF%AE">Repair request permissions and instructions</a></p>
+<ol>
+<li>Lin submits a repair ticket from the dashboard and notes the ticket number the system generates. Zhou finds it in “Unclaimed”, claims it, and submits a resolution.</li>
+<li>Pause here. Predict which two buttons Lin can press at this point, then check against “Awaiting confirmation”. Choose Return and enter “The internal portal still won’t open”.</li>
+<li>Zhou finds the original ticket again in “Assigned to me” and submits a second resolution. Lin confirms and closes it, then checks the timeline by ticket number.</li>
+</ol>
+<p>Finally, close the page and try to answer a colleague’s follow-up question. “Two resolutions were submitted this month. Did we fix two tickets?”</p>
+<p>Take out the diagram you just drew and you can answer. One ticket can generate two resolution records. Before you count repair work, ask whether you want to count distinct tickets or submitted resolutions.</p>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service_test.go#L951">Source code</a> · <a href="thunderroc-02.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-01-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+        <a href="thunderroc-04.html">
+          Understanding ThunderRoc 04: What Does the Browser Send?
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#roles">Sketch the Two Roles</a>
+      <a href="#timeline">Keep a Record of Every Change</a>
+      <a href="#evidence">Look in the Repository for Evidence</a>
+      <a href="#practice">Replay It in Two Windows</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-01-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-01-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

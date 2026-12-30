@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 10: How One Yuan Changes the Approver · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Use one purchase request to connect a process definition, a process instance and a task, then see how an exclusive gateway picks a path by amount.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-10">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-10">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-10">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-10">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-10">
+  <meta property="og:title" content="Understanding ThunderRoc 10: How One Yuan Changes the Approver">
+  <meta property="og:description" content="Use one purchase request to connect a process definition, a process instance and a task, then see how an exclusive gateway picks a path by amount.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-10-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 10: How One Yuan Changes the Approver">
+  <meta name="twitter:description" content="Use one purchase request to connect a process definition, a process instance and a task, then see how an exclusive gateway picks a path by amount.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-10-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-10.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["objects", "gateway", "experiment", "quiz"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 10: How One Yuan Changes the Approver</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>Two purchase requests, the same item, with amounts of 5,000 yuan and 5,001 yuan. One lands in the manager's to-do list and the other arrives on Finance's desk. The code never says “if the amount is greater than five thousand, go to Finance”. That decision is drawn on a line in the BPMN diagram.</p>
+<p>BPMN is a standard set of symbols for drawing business process diagrams. Circles mark starts and ends, boxes are approval steps, diamonds are gateways, and named arrows are sequence flows. ThunderRoc parses only the six elements an approval needs: start events, end events, user tasks, exclusive gateways, parallel gateways and sequence flows. This example uses the exclusive gateway.</p>
+<p>The process key for this request is <code>purchase_apply</code> and its name is “Purchase request approval”. The form has two required fields: <code>item</code> for the item being purchased, and <code>amount</code> for the purchase amount in yuan.</p>
+<h2 id="objects"><a href="#objects">One diagram, two requests, a few tasks</a></h2>
+<p><code>ProcessDefinition</code> in <code>internal/model/wf_process_definition.go</code> is the process definition, the drawing itself: one record carries a BPMN XML, a Key and a Version. <code>WfDefinitionService.ImportFile</code> in <code>internal/service/wf_definition_service.go</code> uses the id in <code>&lt;process id="purchase_apply"&gt;</code> as the Key. If the XML for the same Key is unchanged, the import returns the old record. If the XML changes, the Version goes up by one, and the new ID looks like <code>purchase_apply:2:&lt;eight characters&gt;</code>.</p>
+<p><code>ProcessInstance</code> in <code>internal/model/wf_process_instance.go</code> is one run of the process started from the diagram: <code>WfInstanceService.StartProcess</code> checks that the definition is enabled, stores the form variables together with <code>INITIATOR</code>, and points <code>ProcessDefinitionID</code> at the version chosen at the time. <code>Task</code> in <code>internal/model/wf_task.go</code> is a to-do item that flows to a node. <code>TaskDefinitionKey</code> records the BPMN node ID (such as <code>task_manager</code>), and <code>Status</code> 1 means to do while 2 means done. One version of a definition can start many instances. While an approval is in progress, an instance may have several tasks at once, and after it ends the tasks are cleared. After completing a task, <code>WfTaskService.CompleteTask</code> works out the next stage in the same transaction and creates new tasks or ends the instance.</p>
+<p><code>ProcessDefinition.Status</code> must be 1 to start an instance; 2 is suspended. Each <code>Task</code> also carries <code>ProcessInstanceID</code>, <code>Name</code>, <code>Assignee</code>, <code>Candidates</code> and <code>FormKey</code>. <code>WfTaskService.CompleteTask</code> first checks that the task is still a to-do item and that the signed-in user really is the assignee, then locks the instance, completes the current task, writes the approval record and saves the process variables submitted this time, and finally calls <code>nextAssignments</code> to find the next stop.</p>
+<p><code>StartProcess</code> also writes a start <code>HistoricActivity</code>, then <code>advanceProcess</code> creates a to-do item for the first approver. The amount field in the form must have the id <code>amount</code> so it matches the variable name in both conditions. If you change the field id, change the expressions on the lines to match.</p>
+<h2 id="gateway"><a href="#gateway">An exclusive gateway takes only one path</a></h2>
+<p><a href="../assets/images/thunderroc/en/thunderroc-10.svg"><img alt="After initial review, the manager handles amounts up to 5,000 yuan and Finance handles higher amounts." src="../assets/images/thunderroc/en/thunderroc-10.svg"/></a></p>
+<p>The amount check is an <code>exclusiveGateway</code> whose two outgoing lines each carry a <code>&lt;conditionExpression&gt;</code>:</p>
+<pre><code class="language-xml">&lt;sequenceFlow id="flow_manager" sourceRef="gateway_amount" targetRef="task_manager"&gt;
+  &lt;conditionExpression&gt;${amount &amp;lt;= 5000}&lt;/conditionExpression&gt;
+&lt;/sequenceFlow&gt;
+&lt;sequenceFlow id="flow_finance" sourceRef="gateway_amount" targetRef="task_finance"&gt;
+  &lt;conditionExpression&gt;${amount &amp;gt; 5000}&lt;/conditionExpression&gt;
+&lt;/sequenceFlow&gt;
+</code></pre>
+<p><code>Parse</code> in <code>internal/bpmn/parser.go</code> attaches the expression to <code>SequenceFlow.ConditionExpression</code>. <code>EvalCondition</code> in <code>internal/bpmn/expr.go</code> strips the <code>${}</code> and hands the rest to the expression engine, which evaluates a boolean. The actual routing is done by <code>nextUserTasks</code> in <code>internal/service/wf_progress.go</code>. It evaluates the outgoing lines one by one in order, takes the first condition that is true, and immediately <code>break</code>s. An outgoing line without a condition stays as a fallback and is used only when no condition is true. If no line is usable, it reports “Node X has no available exit”.</p>
+<p>So 5,000 yuan satisfies <code>amount &lt;= 5000</code> and goes to the manager's approval. 5,001 yuan does not satisfy the first condition, so <code>amount &gt; 5000</code> gets its turn and it goes to Finance. Change the manager's condition to strictly less than 5,000 and try 5,000 again. Neither side is true, and there is no fallback line, so this request has no way out. Testing only 4,999 and 5,001 would happen to miss this error.</p>
+<h2 id="experiment"><a href="#experiment">Try it yourself</a></h2>
+<p>First follow the designer guide to create the numeric field <code>amount</code> and draw “Initial review → Amount gateway → Manager or Finance approval → Merge → Place order”. When you fill in conditions in the designer, use ordinary less-than and greater-than signs. The <code>&amp;lt;</code> and <code>&amp;gt;</code> in the XML snippet are how they are written when saved as text. <a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/docs/%E6%B5%81%E7%A8%8B%E8%AE%BE%E8%AE%A1%E5%99%A8%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md">Illustrated steps for the process designer</a></p>
+<p>With the same applicant account, start one request for 5,000 yuan and one for 5,001 yuan, and note down the two instance IDs. Complete the initial review, then sign in with the manager and finance accounts and look up the tasks by ID. You should find the manager gets the 5,000 yuan request and Finance gets the 5,001 yuan one.</p>
+<p>The two automated test groups below borrow two other diagrams to show routing. The first sends a large purchase to a parallel technical approval, and the second routes by number of leave days.</p>
+<p>Run from the repository root:</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/bpmn -run 'Test(Day10_NestedGateways|EvalCondition_Basic)'
+go test -count=1 ./internal/service -run TestStartUserTasks_ExclusiveGateway
+</code></pre>
+<p>Before you run, make a prediction: in the nested gateway test, <code>amount=3000</code> should land on <code>task_manager</code>, and <code>amount=8000</code> should reach both parallel branches, <code>task_tech_director</code> and <code>task_engineer</code>, at the same time. In <code>TestStartUserTasks_ExclusiveGateway</code>, <code>days=1</code> takes <code>normal</code>, <code>days=5</code> takes <code>urgent</code>, and the unconditional <code>fallback</code> is used only when the earlier conditions fail. Back in the purchase process from this article, 5,000 yuan goes to <code>task_manager</code> and 5,001 yuan goes to <code>task_finance</code>.</p>
+<p>The expected output is <code>ok</code>, followed by the package path and elapsed time. Actual time varies by machine. If a test fails, look at the first <code>FAIL</code> and do not treat later errors as separate problems.</p>
+<h2 id="quiz"><a href="#quiz">Quiz</a></h2>
+<ol>
+<li>After the amount threshold is changed in the same purchase process, which version do requests already started follow?</li>
+<li>If both conditions on an exclusive gateway are true at the same time, which path is taken?</li>
+<li>What do a process definition, a process instance and a task each record?</li>
+</ol>
+<p>Reference answers:</p>
+<ol>
+<li>Changing the threshold creates a new Version for that Key, but the old instance's <code>ProcessDefinitionID</code> still points to the record for the old version, so it follows the old diagram. Only new instances use the new version.</li>
+<li>The outgoing lines are checked in XML order. The first condition that is true is chosen and evaluation stops, looking at no other branch after that. So avoid overlapping conditions.</li>
+<li>A definition records the BPMN drawing and its version. An instance records one start, the chosen definition version, the initiator and the state. A task records one to-do item at a node and its assignee (<code>TaskDefinitionKey</code> points back to the node).</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/wf_progress.go#L18">Source code</a> · <a href="thunderroc-09.html">Previous</a> · <a href="thunderroc-11.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-10-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#objects">One diagram, two requests, a few tasks</a>
+      <a href="#gateway">An exclusive gateway takes only one path</a>
+      <a href="#experiment">Try it yourself</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-10-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-10-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

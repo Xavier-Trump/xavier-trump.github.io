@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 03: Following a Ticket Title Through Vue · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Follow one link from the dashboard into a Vue page and learn about variables, objects, and reactivity through the title of a support ticket.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-03">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-03">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-03">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-03">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-03">
+  <meta property="og:title" content="Understanding ThunderRoc 03: Following a Ticket Title Through Vue">
+  <meta property="og:description" content="Follow one link from the dashboard into a Vue page and learn about variables, objects, and reactivity through the title of a support ticket.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-03-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 03: Following a Ticket Title Through Vue">
+  <meta name="twitter:description" content="Follow one link from the dashboard into a Vue page and learn about variables, objects, and reactivity through the title of a support ticket.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-03-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-03.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["entry", "variable", "object", "reactivity", "experiment", "quiz"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 03: Following a Ticket Title Through Vue</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>On the dashboard, “IT Repair” is a link. Click it and the address bar shows <code>?view=mine&amp;create=1</code>, while Vue opens the ticket form. Follow the “Title” field for a moment and you will meet JavaScript variables, objects, and Vue reactivity. First look at how the address changes, then how this string travels from the input box into an object, and finally why Vue can update the character count the moment you type.</p>
+<h2 id="entry"><a href="#entry">The Two Switches in the Address</a></h2>
+<p>In the template of <code>thunderroc-ui/src/views/dashboard/index.vue</code>, the <code>:to</code> of <code>&lt;router-link class="repair-entry"&gt;</code> comes from <code>serviceTicketLink(selectedServiceKey, { view: 'mine', create: '1' })</code>. For an IT service, <code>serviceTicketLink</code> returns <code>{ path: '/itsm/tickets', query }</code>, so the rendered address is <code>/itsm/tickets?view=mine&amp;create=1</code>. Whether this entry is visible is decided by <code>canCreateTicket</code>. The service must be enabled, allow new requests, and expose the <code>mine</code> view.</p>
+<p>Once you are in <code>thunderroc-ui/src/views/itsm/index.vue</code>, <code>syncFromRoute</code> watches <code>route.query</code> and <code>applyQuery</code> writes it into the page state. When <code>screenFromQuery</code> sees <code>query.create === '1'</code>, it returns <code>'create'</code>. As soon as the route query changes, <code>enterCreate</code> is called. It goes through <code>loadForm</code> and <code>getTicketForm</code> from <code>api/ticket.ts</code> to fetch the repair form. There is no other HTML file in the address. The page component is still <code>itsm/index.vue</code>, only the query parameters are different. The <code>watch</code> in <code>syncFromRoute</code> has <code>immediate: true</code>, so refreshing this URL directly also opens the new repair request. <code>canonicalQuery</code> also checks whether the current account has permission to create and removes <code>create</code> if it does not.</p>
+<h2 id="variable"><a href="#variable">Why the Title Is Written as title.value</a></h2>
+<p>In <code>itsm/index.vue</code> you can find these two declarations:</p>
+<pre><code class="language-ts">const title = ref('')
+const titleLimit = 80
+</code></pre>
+<p>In JavaScript, a variable declared with <code>let</code> can be reassigned while one declared with <code>const</code> cannot. Primitive values such as numbers, strings, and booleans are stored directly in the variable. An object holds a reference. Two variables can point to the same object, and a change to that object is visible through both. <code>ref('')</code> is an object, with the string tucked inside its <code>value</code>, so scripts have to write <code>title.value</code>. The template unwraps it automatically, which is why the input only writes <code>v-model="title"</code>. Assign with <code>title.value = 'New title'</code> and reading <code>title.value</code> returns the string you just wrote.</p>
+<p>TypeScript adds type annotations to JavaScript. The editor can warn you when you misspell a field name, and the annotations are erased before the code runs. It infers <code>Ref&lt;string&gt;</code> from <code>ref('')</code>, or you can write the type out clearly like <code>ticketForm</code> does with <code>ref&lt;TicketForm | null&gt;(null)</code>. Variable names should also tell you at a glance what they hold. <code>title</code> is much easier to read than <code>a</code>.</p>
+<h2 id="object"><a href="#object">Objects Keep Fields Together</a></h2>
+<p><code>CreateTicketInput</code> in <code>thunderroc-ui/src/types/ticket.ts</code> uses an interface to describe the shape of an object: <code>requestId</code>, <code>title</code>, <code>description</code>, <code>revision</code>, and <code>values</code>. An object is a set of key-value pairs, one name mapped to one value. Types are checked only at compile time. At runtime, what exists is the plain object built in <code>submitCreate</code>:</p>
+<pre><code class="language-ts">const payload: CreateTicketInput = {
+  requestId: createRequestId,
+  title: title.value.trim(),
+  description: description.value.trim(),
+  revision: ticketForm.value.revision,
+  values: ticketForm.value.mode === 'custom' ? cloneJson(values.value) : {},
+}
+</code></pre>
+<p>You read fields with a dot. <code>ticketForm</code> is a ref, and the <code>value</code> inside it is the object that carries <code>revision</code>, so you write <code>ticketForm.value.revision</code>. Values in an object can be strings, numbers, <code>null</code>, another object, or an array. <code>payload.values</code> is normally the empty object <code>{}</code>. It holds fields from a custom template only when <code>ticketForm.value.mode === 'custom'</code>. Reading a property that does not exist just gives <code>undefined</code> without an error. Calling <code>.trim()</code> on it is what then throws.</p>
+<h2 id="reactivity"><a href="#reactivity">Reactivity Updates on Its Own</a></h2>
+<p><code>v-model="title"</code> connects the input box to <code>title</code>. On every keystroke, <code>title.value</code> changes and the places in the template that read it re-render. The character count is displayed with <code>codePointLength(title.trim())</code> (counted with <code>Array.from</code>, not <code>.length</code>) and turns red when it goes over 80 characters.</p>
+<p>The validation function <code>validateCreateFields</code> also reads <code>title.value.trim()</code>. When the value is empty, it sets <code>createErrors.title = 'Enter a ticket title'</code>. <code>createErrors</code> comes from <code>reactive&lt;Record&lt;string, string&gt;&gt;({ title: '', description: '' })</code>. Change one of its properties and the error text controlled by <code>v-if="createErrors.title"</code> appears. <code>ref</code> is a good fit for a single value and <code>reactive</code> for a set of fields.</p>
+<p>Vue records the values it reads during rendering as dependencies. Only the small piece that uses a dependency runs again when that dependency changes, so you do not have to write “change the text, then refresh” by hand. Double curly braces <code>{{ }}</code> in the template insert a variable value into the text, and colon-prefixed attributes such as <code>:disabled</code> follow the variable as well. A <code>computed</code> such as <code>canCreateTicket</code> reads other reactive variables and caches its result. It recalculates automatically when a dependency changes.</p>
+<p><a href="../assets/images/thunderroc/en/thunderroc-03.svg"><img alt="The input box updates title.value. After leading and trailing whitespace is trimmed, the value is used for the character count and for submit validation." src="../assets/images/thunderroc/en/thunderroc-03.svg"/></a></p>
+<h2 id="experiment"><a href="#experiment">Try It Yourself</a></h2>
+<p>First open “IT Repair” in the test environment and type “ Printer ” in the title box with one space on each side. Guess whether the count is 7 or 9. The page uses trim() to remove the leading and trailing whitespace before counting, so you will see 7 / 80. Delete the text, leave only spaces, and click submit to see the validation message.</p>
+<p>To see how the dashboard decides on entry permission, install Node.js 24 and run the following command from the repository root. The first time you enter the frontend directory, run <code>npm ci</code> once to install the project dependencies.</p>
+<pre><code class="language-powershell">cd thunderroc-ui
+npx vitest run src/views/dashboard/index.test.ts -t "建单入口必须同时具有 create 与 mine 权限"
+</code></pre>
+<p>Predict before you run. With only <code>itsm:ticket:create</code>, the dashboard does not show the ticket panel. Add <code>itsm:ticket:mine</code> and “IT Repair” appears, with the link <code>/itsm/tickets?view=mine&amp;create=1</code>, and “Unclaimed” does not appear on the page. The expected output includes <code>Test Files 1 passed (1)</code> and <code>Tests 1 passed | 18 skipped (19)</code>. Timing varies by machine. Keep the Chinese text after <code>-t</code>. It selects the test that requires both create and mine permissions, and <code>18 skipped</code> is the rest of the cases in the same file that did not run. The test file is <code>thunderroc-ui/src/views/dashboard/index.test.ts</code>. It mounts the page with Vue Test Utils and replaces the request functions, so no real backend is needed.</p>
+<p>Now think about the experiment in reverse. If the character count dropped trim() while submission kept it, you would see a mismatch where the page shows 9 characters and the server only receives 7. To trace this kind of problem, first find where the display and the submission each read the title.</p>
+<h2 id="quiz"><a href="#quiz">Self-Check</a></h2>
+<ol>
+<li><code>title</code> is a ref. Why does the template write <code>title</code> instead of <code>title.value</code>?</li>
+<li>After you change <code>createErrors.title</code>, why does the red error message appear on its own?</li>
+</ol>
+<p>Answers:</p>
+<ol>
+<li>The template unwraps refs automatically, so <code>v-model="title"</code> binds to the string in <code>title.value</code>. You only need to write <code>.value</code> when accessing it in <code>&lt;script setup&gt;</code> code.</li>
+<li><code>createErrors</code> is a <code>reactive</code> object. The template has read <code>createErrors.title</code>, so after the assignment Vue re-renders the node that depends on it and the <code>&lt;p&gt;</code> with <code>v-if</code> appears.</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/thunderroc-ui/src/views/itsm/index.vue#L2083">Source code</a> · <a href="thunderroc-02.html">Previous</a> · <a href="thunderroc-04.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-03-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-04.html">
+          Understanding ThunderRoc 04: What Does the Browser Send?
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#entry">The Two Switches in the Address</a>
+      <a href="#variable">Why the Title Is Written as title.value</a>
+      <a href="#object">Objects Keep Fields Together</a>
+      <a href="#reactivity">Reactivity Updates on Its Own</a>
+      <a href="#experiment">Try It Yourself</a>
+      <a href="#quiz">Self-Check</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-03-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-03-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

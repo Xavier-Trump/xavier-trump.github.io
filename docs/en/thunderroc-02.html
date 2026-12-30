@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 02: From Port 8088 to Port 8080 · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Run ThunderRoc locally and follow two URLs to trace what the browser, Nginx, and Go each do.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-02">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-02">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-02">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-02">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-02">
+  <meta property="og:title" content="Understanding ThunderRoc 02: From Port 8088 to Port 8080">
+  <meta property="og:description" content="Run ThunderRoc locally and follow two URLs to trace what the browser, Nginx, and Go each do.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-02-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 02: From Port 8088 to Port 8080">
+  <meta name="twitter:description" content="Run ThunderRoc locally and follow two URLs to trace what the browser, Nginx, and Go each do.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-02-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-02.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["url", "start", "trace", "diagnose"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 02: From Port 8088 to Port 8080</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>Open <code>http://127.0.0.1:8088/</code> in your browser, and ThunderRoc gives you a page. Add <code>dev-api/health</code> to the end, and only a short piece of text is left on the screen. The two addresses differ only by a path, yet two different programs do the work.</p>
+<h2 id="url"><a href="#url">Take the Address Apart</a></h2>
+<p><code>http</code> sets the rules for how the browser and the server talk. <code>127.0.0.1</code> points to the computer in front of you. Many programs on the computer can wait for messages at the same time, and the port number <code>8088</code> says where a message is delivered. The final <code>/</code> or <code>/dev-api/health</code> is the path passed to the other side.</p>
+<p>Find <code>compose.full.yml</code> in the project root. Docker puts programs and everything they need into separate isolated containers. Compose uses this file to bring the four services together.</p>
+<ul>
+<li><code>web</code> runs Nginx. It serves pages, styles, and scripts to the browser and forwards API requests.</li>
+<li><code>backend</code> runs the Go service. It decides who can claim a ticket and where the resolution should be written.</li>
+<li><code>mariadb</code> stores tickets, users, and operation records. In the configuration, <code>mariadb_data</code> is the volume that holds the database files.</li>
+<li><code>redis</code> stores login sessions and other data, and the backend can use it to quickly look up the current sign-in information.</li>
+</ul>
+<p>Search the file for <code>depends_on</code>. The database and Redis pass their health checks first, and only then does the backend start. After the backend passes its check, Web follows. If the first start stops partway, this order tells you which service to check first.</p>
+<h2 id="start"><a href="#start">Run It on Your Own Computer</a></h2>
+<p>The steps below are for a brand-new local practice environment. If you already have a working environment, skip straight to the next section. Install Git and Docker Desktop with Compose, start Docker Desktop, and run the following in PowerShell line by line. If you already have the source code, go straight to the repository root.</p>
+<pre><code class="language-powershell">git clone https://github.com/ThunderRocLabs/ThunderRoc.git
+cd ThunderRoc
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+</code></pre>
+<p>Fill in a different random password for <code>TROS_DB_ROOT_PASSWORD</code>, <code>TROS_DB_PASSWORD</code>, and <code>TROS_REDIS_PASSWORD</code>. Use at least 32 random letters and digits for <code>TROS_TOKEN_SECRET</code>, and 12 to 20 random letters and digits for <code>TROS_ADMIN_PASSWORD</code>. Save the file on your computer. You will need the last value for your first sign-in. If the default port is in use, set <code>WEB_PORT</code> to a free port, and use that number instead of 8088 below.</p>
+<pre><code class="language-powershell">docker compose -p thunderroc-study -f compose.full.yml up -d --build
+docker compose -p thunderroc-study -f compose.full.yml ps
+</code></pre>
+<p><code>-p</code> names the practice environment, <code>-f</code> chooses the configuration file, <code>--build</code> builds the images first, and <code>-d</code> runs the services in the background. Wait until all four services show <code>healthy</code> before you continue. When you check this environment later, remember to use the same name.</p>
+<h2 id="trace"><a href="#trace">Find Two Replies in the Browser</a></h2>
+<p>Press F12 to open the Network panel, choose All, and visit the home page. Open the request whose type is document and look at Response. This is where you find the HTML and the script references. The browser then downloads and runs JavaScript, and that is what lets Vue draw a screen where you can enter your account details. After you sign in with <code>admin</code> and the admin password you just set, the dashboard also requests business data.</p>
+<p>Open <code>http://127.0.0.1:8088/dev-api/health</code> in another tab. First guess whether it will download another whole page. The expected response is below.</p>
+<pre><code class="language-json">{"code":200,"msg":"操作成功"}
+</code></pre>
+<p>The message means “Success.” Trace the second request through the diagram to see where each of the three ports comes in.</p>
+<p><a href="../assets/images/thunderroc/en/thunderroc-02.svg"><img alt="The browser visits port 8088 on your computer, received by port 80 of the web container. The home page is returned directly, and the health check is forwarded to the backend on 8080." src="../assets/images/thunderroc/en/thunderroc-02.svg"/></a></p>
+<p>The <code>location /dev-api/</code> block in <code>thunderroc-ui/nginx.conf</code> matches this kind of request. The trailing slash at the end of the <code>proxy_pass</code> address makes the matched prefix get replaced by <code>/</code>. The host written in the file is <code>127.0.0.1</code>. Then look at the <code>Dockerfile</code> in the same directory. When the image is built, the host is replaced with <code>backend</code>. The path Go registers in <code>cmd/server/main.go</code> is exactly <code>/health</code>.</p>
+<h2 id="diagnose"><a href="#diagnose">A Troubleshooting Question</a></h2>
+<p>The home page opens and the health check succeeds. Does that prove that Lin can definitely submit a repair ticket? Open <code>main.go</code> and search for <code>func health</code>. It returns success directly, and the whole function never tries to sign in or write a ticket. To verify Lin’s permissions, have Lin actually submit one.</p>
+<p>If even the health check fails, first look at the status from <code>ps</code>, then at the latest logs. When you finish practicing, you can stop the containers. Next time, run <code>up</code> with the same arguments to bring them back.</p>
+<pre><code class="language-powershell">docker compose -p thunderroc-study -f compose.full.yml logs --tail 50 web backend
+docker compose -p thunderroc-study -f compose.full.yml stop
+</code></pre>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/compose.full.yml">Source code</a> · <a href="thunderroc-01.html">Previous</a> · <a href="thunderroc-03.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-02-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+        <a href="thunderroc-04.html">
+          Understanding ThunderRoc 04: What Does the Browser Send?
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#url">Take the Address Apart</a>
+      <a href="#start">Run It on Your Own Computer</a>
+      <a href="#trace">Find Two Replies in the Browser</a>
+      <a href="#diagnose">A Troubleshooting Question</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-02-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-02-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

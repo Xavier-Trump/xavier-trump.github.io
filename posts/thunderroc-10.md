@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, BPMN]
+tags: [ThunderRoc]
 ---
 
 两张采购申请，物品一样，金额一个是 5000 元，一个是 5001 元。一张进了经理的待办，另一张到了财务的桌上。代码里没有写「金额大于五千就找财务」，这个判断画在 BPMN 图的连线上。

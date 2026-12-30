@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, 自动化测试]
+tags: [ThunderRoc]
 ---
 
 小周点了「提交处理结果」，屏幕上出现一条错误。接下来有两个问题。小林会不会突然收到一张待验收的单？小周再点一次，会不会留下两次维修记录？

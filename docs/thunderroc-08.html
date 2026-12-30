@@ -7,6 +7,7 @@
   <meta name="description" content="用工单状态机、条件更新和幂等回执，看懂两个工程师同时点下认领按钮之后发生了什么。">
   <link rel="canonical" href="https://trumpx803.com/thunderroc-08">
   <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-08">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-08">
   <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-08">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="article">
@@ -39,8 +40,8 @@
       <a href="index.html">首页</a>
       <a href="archive.html" aria-current="location">文章</a>
       <a href="about.html">关于</a>
-      <a id="language" class="language" href="en/archive.html?from=thunderroc-08" hreflang="en"
-         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='[]'>EN</a>
+      <a id="language" class="language" href="en/thunderroc-08.html" hreflang="en"
+         aria-label="切换到英文 / Switch to English" title="切换到英文 / Switch to English" data-anchors='["state-machine", "concurrency", "idempotency", "experiment", "quiz"]'>EN</a>
       <button hidden id="theme" aria-label="深色模式" title="切换明暗主题">
         <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
         <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -111,7 +112,6 @@ go test -tags=integration -count=1 ./internal/service -run TestTicketServiceClai
       </div>
       <div class="post-tags">
         <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
-        <a href="archive.html?tag=%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6">#并发控制</a>
       </div>
       <div class="article-end">
         <span>最后更新 <time class="updated" datetime="2026-12-30">2026-12-30</time></span>

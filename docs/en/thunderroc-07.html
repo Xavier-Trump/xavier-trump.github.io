@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 07: Why Can’t I See This Ticket? · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Walk through the login session, API permissions, and data scope to break down the three gates that keep an existing ticket out of sight.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-07">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-07">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-07">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-07">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-07">
+  <meta property="og:title" content="Understanding ThunderRoc 07: Why Can’t I See This Ticket?">
+  <meta property="og:description" content="Walk through the login session, API permissions, and data scope to break down the three gates that keep an existing ticket out of sight.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-07-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 07: Why Can’t I See This Ticket?">
+  <meta name="twitter:description" content="Walk through the login session, API permissions, and data scope to break down the three gates that keep an existing ticket out of sight.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-07-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-07.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["session", "rbac", "scope", "experiment", "quiz"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 07: Why Can’t I See This Ticket?</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>The same ticket is visible to the administrator, while the engineer sees only an empty list. The first reaction is often “the data is gone.” In ThunderRoc, the more common reason is that the current account lacks a feature permission, or its permissions do not cover the department the ticket belongs to. The login token, role permissions, and data scope are three separate gates.</p>
+<h2 id="session"><a href="#session">What the browser receives at login</a></h2>
+<p><code>Login</code> in <code>internal/service/login_service.go</code> checks the password and then calls <code>resolveUserPermissions</code> to look up the enabled roles, menu permissions, and each role’s <code>DataScope</code>, and puts them into <code>model.LoginUser</code>. <code>CreateToken</code> in <code>internal/service/token_service.go</code> then generates a UUID and stores the whole <code>LoginUser</code> in Redis under the key <code>login_tokens:</code> followed by the UUID.</p>
+<p>The JWT returned to the browser does not carry the whole permission set. It is signed with HS512, and its payload, <code>LoginClaims</code>, contains only the session UUID, username, and issue and expiry times. On every request, <code>RequireAuth</code> in <code>internal/middleware/auth.go</code> verifies the JWT first, then uses the UUID to fetch <code>LoginUser</code> back from Redis. So the JWT is like a membership card number, while the Redis session is the complete membership record behind the counter.</p>
+<p>This also explains an easy pitfall: right after a role is changed, an old page still works with the old permissions. Permissions are written into the session at login and do not automatically update with the role configuration in the database. Signing in again gives you a new session. An administrator can also force a sign-out from Online Users, and <code>Logout</code> in <code>internal/service/online_service.go</code> deletes the matching Redis key. Even if the old JWT is still within its validity period, it can no longer find a session.</p>
+<p>The RBAC used here stands for role-based access control. For example, grant the “Unclaimed” permission to the engineer role, then add Zhou to that role. When a new colleague joins, you only need to give them a suitable role and the same setup is reused.</p>
+<h2 id="rbac"><a href="#rbac">Button permissions are only the first gate</a></h2>
+<p>Routes are registered in <code>cmd/server/main.go</code>. For example, the claim endpoint is guarded by <code>middleware.RequirePermission(model.TicketPermissionClaim)</code>. <code>internal/middleware/permission.go</code> calls <code>LoginUser.HasAnyPermission</code>: <code>*:*:*</code> passes straight through, and everything else must match exactly. When a feature permission is missing, the API returns business code 403.</p>
+<p>Passing this gate only means “you can call this feature.” The ticket center also trims responsibilities to match the current service. <code>DeskPrincipal</code> in <code>internal/service/desk_access.go</code> keeps the ticket permissions and roles granted by the current service release, so an unrelated role with broad permissions cannot widen the range of tickets you can accept.</p>
+<h2 id="scope"><a href="#scope">Data scope decides which rows you can see</a></h2>
+<p><code>scopeFor</code> in <code>internal/service/ticket_scope.go</code> gathers the scopes of the roles that grant a permission. <code>DataScope</code> values 1 through 5 mean all, custom departments, this department, this department and below, and yourself only. Claiming requires all four permissions at once: the unclaimed queue, claim, assigned to me, and submit resolution permissions. <code>scopesFor</code> finds the scope for each one, and <code>scopesAllow</code> intersects them one by one.</p>
+<p>Draw two circles on paper. Write 101 and 102 in the left circle. Those are the departments Zhou can see in the queue and claim from. Write 102 and 103 in the right circle. Those are the departments where he can view his own work records and submit a resolution. Write 102 in the overlap. A ticket from department 101 can appear in the queue, but Zhou would be unable to submit a resolution. The service checks all four permissions before letting him claim it.</p>
+<p><a href="../assets/images/thunderroc/en/thunderroc-07.svg"><img alt="View queue and claim cover 101 and 102, view assigned and resolve cover 102 and 103, and only department 102 is covered by all four permissions." src="../assets/images/thunderroc/en/thunderroc-07.svg"/></a></p>
+<p>Finally, <code>applyTicketScope</code> in <code>internal/repository/ticket_repository.go</code> turns the scope into a SQL condition. It is a department set, yourself only, or all. If the scope is empty, it appends <code>1 = 0</code>, and the list is naturally empty. For out-of-scope records, the ticket detail endpoint always returns “ticket does not exist or is not visible,” which is business code 404, so callers cannot use error messages to probe other people’s tickets.</p>
+<h2 id="experiment"><a href="#experiment">Hands-on verification</a></h2>
+<p>Run this from the repository root:</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run 'Test(CreateToken_StoresSessionInRedis|GetLoginUser_ExpiredSession|TicketScopeClaimIntersectionAndExactRolePermissions|TicketScopeUnionExcludesUnrelatedRoles)'
+</code></pre>
+<p>Before running, make a prediction: the session tests should show that the Redis key exists, and that an expired session fails to load. In the scope tests, role one covers departments 101 and 102, role two covers 102 and 103, and the intersection of all four permissions should leave only 102. An unrelated global admin role must not widen the claim scope.</p>
+<p>The expected output is <code>ok</code> followed by the package path and elapsed time. The actual time varies by machine. If it fails, start with the first <code>FAIL</code> and do not treat every later error as a separate problem.</p>
+<p>Then do a reading experiment. Open <code>internal/service/ticket_scope.go</code>, find <code>rolesGrantingTicketPermission</code>, and follow <code>scopeFor</code> to see why it collects only the roles that actually grant the current permission. Then open <code>applyTicketScope</code> and check how the <code>AllowAll</code>, <code>DeptIDs</code>, and <code>AllowSelf</code> fields turn into query conditions. This directly verifies that an empty list can come from empty data, or from a valid scope that does not reach the data.</p>
+<h2 id="quiz"><a href="#quiz">Self-check</a></h2>
+<ol>
+<li>After a role has lost a permission, why might refreshing the page still show the claim button?</li>
+<li>If an account has the claim permission, does that mean it can see every unclaimed ticket?</li>
+<li>Why do invisible tickets not return “permission denied” directly?</li>
+</ol>
+<p>Reference answers:</p>
+<ol>
+<li>Refreshing the page keeps using the Redis session behind the old JWT, and permissions are written at login. Sign in again, or force the old session offline and then sign in again.</li>
+<li>Not necessarily. The unclaimed list is filtered by the unclaimed queue permission and its matching scope, and tickets the user applied for are also excluded. The scope intersection of all four permissions is checked only when a claim actually happens.</li>
+<li><code>ErrTicketNotFound</code> merges “does not exist” and “not visible” into business code 404, so callers cannot use the different error responses to confirm that a ticket really exists.</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service_test.go#L620">Source code</a> · <a href="thunderroc-06.html">Previous</a> · <a href="thunderroc-08.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-07-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#session">What the browser receives at login</a>
+      <a href="#rbac">Button permissions are only the first gate</a>
+      <a href="#scope">Data scope decides which rows you can see</a>
+      <a href="#experiment">Hands-on verification</a>
+      <a href="#quiz">Self-check</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-07-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-07-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

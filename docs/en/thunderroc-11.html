@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 11: Testing a Failed Write · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Make the event write fail and see whether the ticket status, version, and timeline all roll back together.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-11">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-11">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-11">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-11">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-11">
+  <meta property="og:title" content="Understanding ThunderRoc 11: Testing a Failed Write">
+  <meta property="og:description" content="Make the event write fail and see whether the ticket status, version, and timeline all roll back together.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-11-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 11: Testing a Failed Write">
+  <meta name="twitter:description" content="Make the event write fail and see whether the ticket status, version, and timeline all roll back together.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-11-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-11.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["arrange", "assert", "run", "compare"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 11: Testing a Failed Write</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>Zhou clicks “Submit resolution” and an error appears on the screen. That raises two questions. Will Lin suddenly get a ticket awaiting confirmation? If Zhou clicks again, will it leave two repair records?</p>
+<p>To answer them, you need to know at which step the error happens. In part 8 we discussed a request that had already succeeded while its reply got lost on the way back. This time we move the failure one step earlier, so the program has just updated the ticket and is about to write the timeline when the error occurs.</p>
+<h2 id="arrange"><a href="#arrange">Find the test that submits the fix</a></h2>
+<p>Open <code>internal/service/ticket_service_test.go</code> and search for <code>TestTicketActionEventFailureRollsBack</code>. Go reserves files ending in <code>_test.go</code> for tests. Here <code>newMemoryTicketStore()</code> builds a temporary store in memory for the real <code>TicketService</code> to use. When the test ends, this temporary data has done its job.</p>
+<p>Read the first dozen lines, and you can copy four numbers onto paper. Applicant ID 11, engineer ID 21. The ticket has gone through two actions, create and claim. At this point its version is 2, and there are two events.</p>
+<p>Next is the switch for this experiment.</p>
+<pre><code class="language-go">store.eventInsertError = errors.New("injected event failure")
+</code></pre>
+<p>The right-hand side creates an error, and the left-hand side puts it into the temporary store. When the service tries to insert an event, the store hands this error back to the service. A fault that normally takes luck to run into now shows up on every run.</p>
+<h2 id="assert"><a href="#assert">What should a failed write leave behind?</a></h2>
+<p>Suppose you could only check one thing. Would you check “the page shows an error” or “the state when the ticket is reopened”? Imagine the program has already set the ticket to awaiting confirmation, hits an error while writing the event, and honestly shows the error message. A test that only checks the message would still pass.</p>
+<p>The original test first requires <code>Resolve</code> to return an error, then takes the ticket out of the store and checks it item by item. Programmers call this kind of requirement about the result an assertion.</p>
+<ol>
+<li>The status is still <code>in_progress</code>. It is not Lin's turn to confirm yet.</li>
+<li>The version is still 2. The version in Zhou's hands is still valid.</li>
+<li>The assignee is still 21. The ticket is still with Zhou.</li>
+<li>The timeline still has two events. The failed operation left no success record.</li>
+</ol>
+<p><a href="../assets/images/thunderroc/en/thunderroc-11.svg"><img alt="Submit a resolution from version 2. If the write fails, the ticket rolls back to version 2. After the fix, a successful retry becomes version 3." src="../assets/images/thunderroc/en/thunderroc-11.svg"/></a></p>
+<p>Break any one of the checks above and it triggers <code>t.Fatalf</code>. The test stops and prints out the details of the scene. Next, <code>store.eventInsertError = nil</code> clears the fault, and Zhou tries again with the same <code>rollback-resolve</code> request ID and version 2. What should the version in the receipt be?</p>
+<h2 id="run"><a href="#run">Run it and see the result</a></h2>
+<p>Install a Go version that meets the requirement in the repo's <code>go.mod</code>, and open a terminal in the project root. The first run downloads dependencies.</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run '^TestTicketActionEventFailureRollsBack$' -v
+</code></pre>
+<p><code>-count=1</code> makes this run execute the tests again. The expression after <code>-run</code> uses <code>^</code> and <code>$</code> to match the full name. <code>-v</code> prints every test that actually runs. In the output, find the start of these two lines. The elapsed time can be different.</p>
+<pre><code class="language-text">=== RUN   TestTicketActionEventFailureRollsBack
+--- PASS: TestTicketActionEventFailureRollsBack
+</code></pre>
+<p>If you see <code>no tests to run</code>, go back and check the name. If the test really runs and passes, that means the last retry got version 3. The failed attempt did not consume a version. To see the number with your own eyes on the screen, set a breakpoint in the editor on the last condition that contains <code>receipt.Version != 3</code>, run it with Debug Test from the Go extension, and expand <code>receipt</code>.</p>
+<h2 id="compare"><a href="#compare">Try another failure and guess again</a></h2>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run '^TestTicketCreateBasicEventAndIdempotentRetry$' -v
+</code></pre>
+<p>This time, search the same file for <code>replayed, err := service.Create</code>. The first create has already succeeded, and the second call comes back with the original request. The program has to hand back the receipt from the first time. After the two calls, there is only one ticket and one create event.</p>
+<p>Both experiments have a retry. The first retry still owes one write, and the second only owes a reply. Close the code and try explaining the difference to Zhou.</p>
+<p>One last edge question. If the in-memory test passes, does that prove two real database connections racing for the same ticket are safe? The temporary store here simulates the transaction. To watch how the database handles the race, go back to the separate-connection experiment in post 8 and run it on a migrated isolated database.</p>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service_test.go#L1208">Source code</a> · <a href="thunderroc-10.html">Previous</a> · <a href="thunderroc-12.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-11-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#arrange">Find the test that submits the fix</a>
+      <a href="#assert">What should a failed write leave behind?</a>
+      <a href="#run">Run it and see the result</a>
+      <a href="#compare">Try another failure and guess again</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-11-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-11-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

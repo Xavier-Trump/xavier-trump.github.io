@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 06: One Ticket, Two Tables · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Open the ticket table and the event table, practice SELECT, WHERE, and JOIN, and then make sense of GORM and transactions.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-06">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-06">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-06">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-06">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-06">
+  <meta property="og:title" content="Understanding ThunderRoc 06: One Ticket, Two Tables">
+  <meta property="og:description" content="Open the ticket table and the event table, practice SELECT, WHERE, and JOIN, and then make sense of GORM and transactions.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-06-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 06: One Ticket, Two Tables">
+  <meta name="twitter:description" content="Open the ticket table and the event table, practice SELECT, WHERE, and JOIN, and then make sense of GORM and transactions.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-06-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-06.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["tables", "sql", "paper", "lab", "gorm", "quiz"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 06: One Ticket, Two Tables</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>The previous post followed a request through three layers of code. This time we look down at the database. We start with read-only queries to find tickets, and the table-building lab later uses a separate in-memory SQLite database. There are two structs in <code>internal/model/ticket.go</code>. The <code>TableName()</code> method of <code>Ticket</code> returns <code>itsm_ticket</code>, and the <code>TableName()</code> method of <code>TicketEvent</code> returns <code>itsm_ticket_event</code>. By default, GORM turns a struct name into a plural snake_case table name. Here the <code>TableName</code> method names the table directly. The first time you look at a data table, you do not need to memorize the whole table. Find the primary key and what it is connected to first.</p>
+<h2 id="tables"><a href="#tables">The main table and the event table</a></h2>
+<p><a href="../assets/images/thunderroc/en/thunderroc-06.svg"><img alt="The row with id 1 in the main ticket table and the four rows with ticket_id 1 in the related event table, recording creation, claim, resolution, and closure by version." src="../assets/images/thunderroc/en/thunderroc-06.svg"/></a></p>
+<p>One row in <code>itsm_ticket</code> is one ticket. The key columns are <code>id</code> (auto-increment primary key), <code>ticket_no</code> (unique ticket number), <code>title</code>, <code>description</code>, <code>status</code> (values <code>open</code>, <code>in_progress</code>, <code>resolved</code>, <code>closed</code>), <code>version</code>, <code>applicant_id</code>, <code>assignee_id</code>, <code>create_time</code>, and <code>update_time</code>. <code>itsm_ticket_event</code> records the timeline: <code>ticket_id</code> points to the ticket’s <code>id</code>, and <code>version</code>, <code>action</code>, <code>actor_id</code>, <code>from_status</code>, <code>to_status</code>, and <code>note</code> record each action. The two tables are linked by <code>ticket_id = id</code>.</p>
+<p>The primary key <code>id</code> cannot repeat. <code>version</code> starts at 1 and goes up by one with each action. <code>applicant_id</code> is the applicant, <code>assignee_id</code> is the assignee, and it is <code>NULL</code> when nobody has taken the ticket. <code>create_time</code> and <code>update_time</code> are the creation and last-modified times. <code>id</code> is for the program and <code>ticket_no</code> is for people. A number such as <code>IT-000001</code> is generated by the service layer from the auto-increment id. The values of <code>action</code> come from constants in the model, for example <code>create</code>, <code>claim</code>, <code>resolve</code>, and <code>close</code>. <code>from_status</code> and <code>to_status</code> record the status this step moves from and the status it moves to.</p>
+<p>Why keep a separate event table? A ticket gets handled again and again, and every claim, resolution, and closure needs a record. Changing only the ticket table shows only the latest status, while the event table can reconstruct the whole process row by row. One ticket to many events is a one-to-many relationship.</p>
+<p>The event table has two important unique indexes. <code>uk_itsm_ticket_event_version</code> covers <code>(ticket_id, version)</code>, so the same ticket can have only one event per version. <code>uk_itsm_ticket_event_request</code> covers <code>(actor_id, action, request_key, target_id)</code>, so the same request key takes effect only once. The first keeps version numbers from repeating, and the second is what makes retries idempotent. A suitable index also helps the database narrow its search range. These indexes are written in GORM’s <code>uniqueIndex</code> tag, and <code>AutoMigrate</code> creates them automatically at startup.</p>
+<h2 id="sql"><a href="#sql">Three SQL statements</a></h2>
+<p><code>SELECT</code> chooses columns, <code>WHERE</code> filters rows, and <code>ORDER BY</code> sorts them. After <code>SELECT</code> you write column names. <code>*</code> means all columns. In <code>WHERE</code>, a row is kept only when every condition is true. Several conditions can be joined with <code>AND</code> and <code>OR</code>. <code>ORDER BY</code> is ascending by default, and <code>DESC</code> makes it descending. <code>LIMIT 2</code> shows only the first two rows, and <code>OFFSET 1</code> skips the first row. Paging through a list page depends on these.</p>
+<pre><code class="language-sql">SELECT id, ticket_no, title, status
+FROM itsm_ticket
+WHERE status = 'open'
+ORDER BY id;
+</code></pre>
+<p><code>JOIN</code> attaches another table. <code>ticketBaseQuery</code> in <code>internal/repository/ticket_repository.go</code> uses three <code>LEFT JOIN</code>s to join the ticket to two <code>sys_user</code> tables for the applicant and the assignee, plus the <code>sys_dept</code> department table. Simplified into plain SQL:</p>
+<pre><code class="language-sql">SELECT t.ticket_no, t.title, u.nick_name AS applicant_name
+FROM itsm_ticket AS t
+LEFT JOIN sys_user AS u ON u.user_id = t.applicant_id
+WHERE t.status = 'in_progress';
+</code></pre>
+<p><code>LEFT JOIN</code> keeps every row of the left table, filling the right side with <code>NULL</code> when there is no match. <code>t</code> and <code>u</code> are table aliases. What comes after <code>ON</code> says how the two tables are connected. <code>AS</code> gives a column a new name. <code>ListEventsUpToVersion</code> in <code>internal/repository/ticket_repository.go</code> is another read-only query. In SQL it reads <code>SELECT * FROM itsm_ticket_event WHERE ticket_id = ? AND version &lt;= ? ORDER BY version ASC, id ASC</code>, where <code>?</code> is a placeholder that gets a number only at run time.</p>
+<h2 id="paper"><a href="#paper">Predict the query results</a></h2>
+<p>Take the three rows below as all the data in <code>itsm_ticket</code>. A blank <code>assignee_id</code> means NULL. <code>sys_user</code> records only <code>user_id / nick_name</code>: <code>2 Wang</code>, <code>3 Li</code>, <code>9 Zhang</code>.</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>ticket_no</th>
+<th>title</th>
+<th>status</th>
+<th>applicant_id</th>
+<th>assignee_id</th>
+<th>version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>IT-000001</td>
+<td>Printer jam</td>
+<td>closed</td>
+<td>2</td>
+<td>9</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IT-000002</td>
+<td>No incoming mail</td>
+<td>in_progress</td>
+<td>3</td>
+<td>9</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>IT-000003</td>
+<td>Blank display</td>
+<td>open</td>
+<td>2</td>
+<td>NULL</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Predict</strong>: Which row does the first SQL statement hit? Which columns and which row does the second SQL statement return? <strong>Expected</strong>: The first returns only <code>3 | IT-000003 | Blank display | open</code>. The second is:</p>
+<table>
+<thead>
+<tr>
+<th>ticket_no</th>
+<th>title</th>
+<th>applicant_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IT-000002</td>
+<td>No incoming mail</td>
+<td>Li</td>
+</tr>
+</tbody>
+</table>
+<p>Next, put seven rows into <code>itsm_ticket_event</code>. The columns <code>(ticket_id, version, action, from_status, to_status)</code> are, in order, <code>(1,1,create,'',open)</code>, <code>(1,2,claim,open,in_progress)</code>, <code>(1,3,resolve,in_progress,resolved)</code>, <code>(1,4,close,resolved,closed)</code>, <code>(2,1,create,'',open)</code>, <code>(2,2,claim,open,in_progress)</code>, and <code>(3,1,create,'',open)</code>. Then run:</p>
+<pre><code class="language-sql">SELECT t.ticket_no, e.version, e.action, e.from_status, e.to_status
+FROM itsm_ticket AS t
+JOIN itsm_ticket_event AS e ON e.ticket_id = t.id
+WHERE t.id = 1
+ORDER BY e.version;
+</code></pre>
+<p><strong>Predict</strong>: How many rows come back? <strong>Expected</strong>: 4 rows. <code>IT-000001</code> goes from <code>1 create</code> to <code>4 close</code>, and the last status matches <code>version = 4</code> in the main table.</p>
+<table>
+<thead>
+<tr>
+<th>ticket_no</th>
+<th>version</th>
+<th>action</th>
+<th>from_status</th>
+<th>to_status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IT-000001</td>
+<td>1</td>
+<td>create</td>
+<td></td>
+<td>open</td>
+</tr>
+<tr>
+<td>IT-000001</td>
+<td>2</td>
+<td>claim</td>
+<td>open</td>
+<td>in_progress</td>
+</tr>
+<tr>
+<td>IT-000001</td>
+<td>3</td>
+<td>resolve</td>
+<td>in_progress</td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>IT-000001</td>
+<td>4</td>
+<td>close</td>
+<td>resolved</td>
+<td>closed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lab"><a href="#lab">Hands-on lab</a></h2>
+<p>Save the script below as <code>lab.sql</code> in UTF-8 encoding. On a computer with the SQLite command line installed, go to the same directory and run <code>sqlite3 :memory: ".read lab.sql"</code>. This exercise builds only two simplified tables in memory, and the data disappears when you exit.</p>
+<pre><code class="language-sql">CREATE TABLE itsm_ticket (
+  id INTEGER PRIMARY KEY, ticket_no TEXT, title TEXT, status TEXT,
+  applicant_id INTEGER, assignee_id INTEGER, version INTEGER);
+INSERT INTO itsm_ticket VALUES
+  (1,'IT-000001','Printer jam','closed',2,9,4),
+  (2,'IT-000002','No incoming mail','in_progress',3,9,2),
+  (3,'IT-000003','Blank display','open',2,NULL,1);
+CREATE TABLE sys_user (user_id INTEGER PRIMARY KEY, nick_name TEXT);
+INSERT INTO sys_user VALUES (2,'Wang'),(3,'Li'),(9,'Zhang');
+SELECT t.ticket_no, t.title, u.nick_name AS applicant_name
+FROM itsm_ticket AS t
+LEFT JOIN sys_user AS u ON u.user_id = t.applicant_id
+WHERE t.status = 'in_progress';
+</code></pre>
+<p><strong>Predict</strong>: What will the last line of this script output? <strong>Expected</strong>: <code>IT-000002|No incoming mail|Li</code>. Remove <code>LEFT</code> or change <code>'in_progress'</code> to <code>'open'</code>, and guess how the result changes.</p>
+<h2 id="gorm"><a href="#gorm">GORM and transactions</a></h2>
+<p>ThunderRoc uses GORM here to translate Go method calls into SQL. In <code>r.db.Where("config_key = ?", key).First(&amp;config)</code>, the <code>?</code> inserts the argument safely, and the call fetches only one record. <code>r.db.Create(ticket)</code> is an INSERT. On success the auto-increment primary key is written back to <code>ticket.ID</code>, so the service layer can then use <code>fmt.Sprintf("IT-%06d", ticket.ID)</code> to generate the ticket number. <code>r.db.Model(&amp;model.Ticket{}).Where("id = ?", ticketID).UpdateColumn("ticket_no", ticketNo)</code> changes only one column, while <code>gorm.Expr("version + 1")</code> lets the database add one to the version itself. These methods all check <code>.Error</code> for errors and use <code>RowsAffected</code> to see how many rows changed. The table name comes from <code>TableName()</code> and column names come from <code>gorm:"column:..."</code> tags. The two spellings do not have to match. For example, the field <code>TicketNo</code> corresponds to the column <code>ticket_no</code>.</p>
+<p>Creating a ticket writes both the ticket and the event. Here is <code>TicketRepo.Transaction</code> in <code>internal/repository/ticket_repository.go</code>:</p>
+<pre><code class="language-go">func (r *TicketRepo) Transaction(fn func(TicketStore) error) error {
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		return fn(NewTicketRepo(tx))
+	})
+}
+</code></pre>
+<p><code>r.db.Transaction</code> opens a transaction and passes <code>tx</code> to the closure. It commits only if the closure returns <code>nil</code>, and any <code>error</code> rolls the whole thing back. <code>TicketService.Create</code> calls <code>s.repo.Transaction(func(tx repository.TicketStore) error { ... })</code>, followed in order by <code>tx.InsertTicket(ticket)</code>, <code>tx.UpdateTicketNo(ticket.ID, ticketNo)</code>, and <code>tx.InsertEvent(event)</code>. If one step fails, the writes before it are also undone. Inside, always use <code>tx</code>, not <code>r.db</code>.</p>
+<h2 id="quiz"><a href="#quiz">Quiz answers</a></h2>
+<ul>
+<li>Are <code>WHERE status = 'open'</code> and <code>WHERE status = "open"</code> the same? <strong>Answer</strong>: Standard SQL uses single quotes for strings. Double quotes may be treated as an identifier, so use single quotes.</li>
+<li>Why does the event table store <code>version</code>? <strong>Answer</strong>: Together with <code>ticket_id</code> it forms a unique index, so a ticket allows only one event per version. It also matches each increase of <code>version</code> in the main table.</li>
+<li>What happens if <code>tx.InsertEvent(event)</code> returns an error? <strong>Answer</strong>: The closure passes the error up, <code>gorm.DB.Transaction</code> rolls back, and the ticket inserted earlier is also undone.</li>
+<li>Without <code>ORDER BY</code>, can you guarantee that events come back in version order? <strong>Answer</strong>: No. The database does not guarantee the return order. If you need sorting, write <code>ORDER BY</code> explicitly.</li>
+<li>What is the difference between <code>LEFT JOIN</code> and <code>JOIN</code>? <strong>Answer</strong>: <code>LEFT JOIN</code> keeps rows from the left table that have no match and fills the right side with NULL. An inner <code>JOIN</code> keeps only rows that match on both sides.</li>
+</ul>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/model/ticket.go#L47">Source code</a> · <a href="thunderroc-05.html">Previous</a> · <a href="thunderroc-07.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-06-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#tables">The main table and the event table</a>
+      <a href="#sql">Three SQL statements</a>
+      <a href="#paper">Predict the query results</a>
+      <a href="#lab">Hands-on lab</a>
+      <a href="#gorm">GORM and transactions</a>
+      <a href="#quiz">Quiz answers</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-06-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-06-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

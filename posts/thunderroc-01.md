@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, 产品设计]
+tags: [ThunderRoc]
 ---
 
 雷鹏是我用 AI 做出来的企业协作平台。现在轮到我给自己出道题了。假设有人指着屏幕问我，「工程师都点了处理完成，怎么还有一张单挂着？」我能把原因讲清楚吗？

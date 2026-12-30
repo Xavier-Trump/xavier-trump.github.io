@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 08: Two Engineers, One Ticket · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Use the ticket state machine, conditional updates, and idempotent receipts to see what happens when two engineers click the claim button at the same time.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-08">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-08">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-08">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-08">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-08">
+  <meta property="og:title" content="Understanding ThunderRoc 08: Two Engineers, One Ticket">
+  <meta property="og:description" content="Use the ticket state machine, conditional updates, and idempotent receipts to see what happens when two engineers click the claim button at the same time.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-08-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 08: Two Engineers, One Ticket">
+  <meta name="twitter:description" content="Use the ticket state machine, conditional updates, and idempotent receipts to see what happens when two engineers click the claim button at the same time.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-08-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-08.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["state-machine", "concurrency", "idempotency", "experiment", "quiz"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 08: Two Engineers, One Ticket</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>Zhou and Li both see the same unclaimed ticket and click “Claim.” One gets the ticket. When the other refreshes the page, it has disappeared from the queue. How does the database pick a winner if both requests carry the same version number?</p>
+<h2 id="state-machine"><a href="#state-machine">Which transitions are allowed?</a></h2>
+<p><code>ticketActionDefinitionFor</code> in <code>internal/service/ticket_action.go</code> holds the action rules in one place. A claim can only go from <code>open</code> to <code>in_progress</code>, a resolve from <code>in_progress</code> to <code>resolved</code>, and closing after acceptance from <code>resolved</code> to <code>closed</code>. A return goes back to <code>in_progress</code>, and a manager’s requeue goes from <code>in_progress</code> back to <code>open</code>. The status values are defined in <code>internal/model/ticket.go</code>.</p>
+<p>Claiming does not change just one status field. The action also requires the four engineer permissions, the ticket must be open and have no assignee, and the applicant cannot claim their own ticket. The request body is validated by <code>normalizeTicketAction</code> and must carry <code>requestId</code> and a <code>version</code> of at least 1.</p>
+<h2 id="concurrency"><a href="#concurrency">How the version check works</a></h2>
+<p><a href="../assets/images/thunderroc/en/thunderroc-08.svg"><img alt="Both engineers read version 1. Zhou updates successfully first and the version rises to 2. Li’s old-version condition matches zero rows." src="../assets/images/thunderroc/en/thunderroc-08.svg"/></a></p>
+<p>The real race happens in <code>TransitionTicket</code> in <code>internal/repository/ticket_repository.go</code>. The update condition it builds includes <code>id</code>, the expected <code>version</code>, and the source <code>status</code>; for a claim it also requires <code>assignee_id IS NULL</code> and that <code>applicant_id</code> is not the current user. When the update succeeds, the status becomes <code>in_progress</code>, the version goes up by one, and the assignee is set to the current user.</p>
+<p>Suppose both read version 1. The database runs the first update, matches one row, and the version becomes 2. The second update still carries version 1 and <code>open</code>; this time it matches zero rows, so <code>RowsAffected</code> is 0. <code>performTicketAction</code> in <code>internal/service/ticket_action.go</code> updates the ticket and writes a <code>TicketEvent</code> in the same transaction, so you cannot get a half-finished state where “the ticket changed but the timeline did not record it,” or the other way around.</p>
+<p>When the service layer finds the update was not applied, it goes into <code>resolveTicketActionAfterRace</code> and reads again. The losing request does not become the winner and has no claim event of its own. It ends up with <code>ErrTicketConflict</code>, or with <code>ErrTicketNotFound</code> because the ticket is no longer visible to this user. The API still returns HTTP 200; the caller looks at business code 409 or 404. <code>TestTicketConditionalClaimUsesIndependentConnections</code> in <code>internal/repository/ticket_integration_test.go</code> explicitly asserts that only one of the two participants has <code>applied</code> and that the final version is 2.</p>
+<p>The transaction keeps the main ticket record and the timeline consistent. <code>TicketRepo.Transaction</code> wraps <code>TransitionTicket</code> and <code>InsertEvent</code> in the same database transaction. If either step fails, the database rolls back. The <code>ReceiptSnapshot</code> in the event saves the <code>id</code>, ticket number, status, and version that were returned to the user at that moment, so a retry can give exactly the same receipt as the first time.</p>
+<p>After the race is over, the version number also serves as a refresh hint. Both the list and the detail view return the current <code>version</code>, and the frontend sends it back as-is when it submits an action. After the user sees version 1 and submits, if the other person has already completed the action, the next read returns version 2. A caller should not quietly change the request to version 2 and replay the original action, because the state may already have moved from <code>open</code> to <code>in_progress</code>, where the claim rule does not allow it in the first place.</p>
+<h2 id="idempotency"><a href="#idempotency">What happens if the reply is lost and you click again?</a></h2>
+<p>Suppose Zhou claims successfully, but the network drops. When the connection comes back, he retries with the same request. As long as he still has access to this ticket, submitting the same operation again takes effect only once. That is idempotency. <code>FindEventByRequest</code> looks up an existing event by a hash of the operator, action, target ticket, and request identifier. Once found, <code>replayTicketAction</code> compares the content hash, and if it matches, returns the stored receipt. The same <code>requestId</code> paired with a different <code>version</code> returns <code>ErrTicketIdempotencyConflict</code>.</p>
+<p><code>TicketEvent</code> also has two sets of unique indexes. One prevents two records with the same version for the same ticket. The other does not allow the same operator, action, target, and request key to repeat. The database unique constraints act as the backstop, and the service layer looks the event up again and replays it. Therefore, using a new <code>requestId</code> with an old version is a new race and is rejected by the version condition. The right approach is to refresh the ticket, then decide the next step based on the new state.</p>
+<h2 id="experiment"><a href="#experiment">Hands-on verification</a></h2>
+<p>Run this from the repository root:</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run TestTicketActionIdempotencyAndStaleVersions
+go test -count=1 ./internal/repository -run TestTicketTransitionUsesVersionStateAndIdentityConditions
+</code></pre>
+<p>Before running, predict: the first claim gives version 2. Retrying the same request unchanged gives the same receipt. The same key with different content reports an idempotency conflict. A new request identifier with an old version reports a state conflict. Both repository tests should output <code>ok</code>.</p>
+<p>To watch a real database race, first prepare a migrated, isolated database and <code>config/config.yaml</code> following the README, then run:</p>
+<pre><code class="language-powershell">go test -tags=integration -count=1 ./internal/repository -run TestTicketConditionalClaimUsesIndependentConnections
+go test -tags=integration -count=1 ./internal/service -run TestTicketServiceClaimRaceA03
+</code></pre>
+<p>Both should show one winner, one claim event, and a final ticket with status <code>in_progress</code> and version 2. The integration tests connect to the database in the configuration, so do not point them at a production database.</p>
+<p>When you read the tests, focus on three assertions. The <code>applied</code> count can only be one, and the loser must not be counted as a success. When the ticket is read back, <code>AssigneeID</code> must equal the winner, and the version must change from 1 to 2. The event table must have exactly one record with <code>action = claim</code>. The service-layer race test also asserts that there is only one success receipt and the other engineer gets <code>ErrTicketNotFound</code>, because the claimed ticket is no longer in their unclaimed queue view.</p>
+<h2 id="quiz"><a href="#quiz">Self-check</a></h2>
+<ol>
+<li>Why can’t the second request overwrite the assignee with itself?</li>
+<li>If the success receipt is lost, will an unchanged retry create another event?</li>
+<li>After losing the race, why can’t you just change <code>version</code> to 2 and claim again?</li>
+</ol>
+<p>Reference answers:</p>
+<ol>
+<li>Both requests update against version 1. After the first succeeds, the version becomes 2, and the second request’s version, source status, and empty-assignee conditions no longer all hold, so the affected row count is 0.</li>
+<li>No. The same operator, action, target, and <code>requestId</code> find the original event. When the content matches, the stored receipt is replayed directly, and the database unique index also stops a duplicate event.</li>
+<li>The state for version 2 is already <code>in_progress</code>, and it already has an assignee. Claim only allows moving from <code>open</code> to <code>in_progress</code>, so you should refresh and work from the new state.</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/repository/ticket_repository.go#L185">Source code</a> · <a href="thunderroc-07.html">Previous</a> · <a href="thunderroc-09.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-08-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#state-machine">Which transitions are allowed?</a>
+      <a href="#concurrency">How the version check works</a>
+      <a href="#idempotency">What happens if the reply is lost and you click again?</a>
+      <a href="#experiment">Hands-on verification</a>
+      <a href="#quiz">Self-check</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-08-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-08-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

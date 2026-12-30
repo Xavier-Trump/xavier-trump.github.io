@@ -6,7 +6,127 @@
     <description>I write about whatever’s on my mind.</description>
     <language>en</language>
     <atom:link href="https://trumpx803.com/en/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
+    <item>
+      <title>Understanding ThunderRoc 01: Who Can Close a Ticket?</title>
+      <link>https://trumpx803.com/en/thunderroc-01</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-01</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Start with a network outage in a third-floor meeting room, follow the applicant and the engineer through six steps, and draw your first business diagram.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 02: From Port 8088 to Port 8080</title>
+      <link>https://trumpx803.com/en/thunderroc-02</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-02</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Run ThunderRoc locally and follow two URLs to trace what the browser, Nginx, and Go each do.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 03: Following a Ticket Title Through Vue</title>
+      <link>https://trumpx803.com/en/thunderroc-03</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-03</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Follow one link from the dashboard into a Vue page and learn about variables, objects, and reactivity through the title of a support ticket.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 04: What Does the Browser Send?</title>
+      <link>https://trumpx803.com/en/thunderroc-04</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-04</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Break one repair submission into an HTTP request and a JSON response, then watch it in the browser's Network panel.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 05: From a Gin Route to a Go Service</title>
+      <link>https://trumpx803.com/en/thunderroc-05</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-05</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Follow one repair request from the routing table all the way to the Service, and get a clear look at Go functions, structs, pointers, and errors.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 06: One Ticket, Two Tables</title>
+      <link>https://trumpx803.com/en/thunderroc-06</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-06</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Open the ticket table and the event table, practice SELECT, WHERE, and JOIN, and then make sense of GORM and transactions.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 07: Why Can’t I See This Ticket?</title>
+      <link>https://trumpx803.com/en/thunderroc-07</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-07</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Walk through the login session, API permissions, and data scope to break down the three gates that keep an existing ticket out of sight.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 08: Two Engineers, One Ticket</title>
+      <link>https://trumpx803.com/en/thunderroc-08</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-08</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Use the ticket state machine, conditional updates, and idempotent receipts to see what happens when two engineers click the claim button at the same time.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 09: Why Old Tickets Keep Their Fields</title>
+      <link>https://trumpx803.com/en/thunderroc-09</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-09</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Start with a form revision number and two snapshots to see how a ticket keeps the fields from the moment it was submitted.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 10: How One Yuan Changes the Approver</title>
+      <link>https://trumpx803.com/en/thunderroc-10</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-10</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Use one purchase request to connect a process definition, a process instance and a task, then see how an exclusive gateway picks a path by amount.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 11: Testing a Failed Write</title>
+      <link>https://trumpx803.com/en/thunderroc-11</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-11</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Make the event write fail and see whether the ticket status, version, and timeline all roll back together.</description>
+    </item>
+    <item>
+      <title>Understanding ThunderRoc 12: Designing a Five-Star Rating System</title>
+      <link>https://trumpx803.com/en/thunderroc-12</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-12</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>Turn a vague request for ticket ratings into acceptance tests, a design, and a code review.</description>
+    </item>
     <item>
       <title>Putting My Blog on GitHub Pages</title>
       <link>https://trumpx803.com/en/github-pages</link>

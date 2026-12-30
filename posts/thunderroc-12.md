@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, 工程实践]
+tags: [ThunderRoc]
 ---
 
 「给工单加个满意度评价，五颗星就行。」

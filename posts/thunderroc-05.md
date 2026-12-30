@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, Go]
+tags: [ThunderRoc]
 ---
 
 POST `/itsm/tickets` 是提交报修工单的接口。浏览器里点一下「提交」，请求要经过一大串代码才落库。这篇只追一条主线：路由表在哪认路，Handler 怎样接住它，Service 又做了什么。读法很简单，每走一步只问两个问题：现在在哪一层，手上这个值是什么类型。

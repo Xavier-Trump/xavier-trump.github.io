@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from feeds import EN_DESCRIPTION, SITE_DESCRIPTION
 
 CATEGORIES = {'笔记': 'Notes', '生活趣事': 'Life'}
-TAGS = {'建站': 'Site setup', 'GitHub Pages': 'GitHub Pages'}
+TAGS = {'GitHub Pages': 'GitHub Pages', 'ThunderRoc': 'ThunderRoc'}
 
 LABELS = {
     'intro': (SITE_DESCRIPTION, EN_DESCRIPTION),

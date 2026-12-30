@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, SQL]
+tags: [ThunderRoc]
 ---
 
 上一篇沿着请求读了三层代码，这次低头看数据库。先用只读查询找工单，后面的建表实验用独立的 SQLite 内存库。`internal/model/ticket.go` 里有两个结构体：`Ticket` 的 `TableName()` 返回 `itsm_ticket`，`TicketEvent` 的 `TableName()` 返回 `itsm_ticket_event`。GORM 默认把结构体名变成复数蛇形表名，这里用 `TableName` 方法直接指定。第一次看数据表，不用背整张表，先找出主键和它跟谁相连。看不懂的英文词先放过，照着一行行读下去就行。

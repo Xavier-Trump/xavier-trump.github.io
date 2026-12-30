@@ -4,7 +4,7 @@ description: 推上一行 HTML，等那句「你好，世界！」出现在浏�
 date: 2026-12-27
 updated: 2026-12-27
 category: 笔记
-tags: [GitHub Pages, 建站]
+tags: [GitHub Pages]
 cover: covers/github-pages.webp
 cover_alt: 金毛坐在山坡上，望着紫色雷鸟和一架贴着黄星的纸飞机飞向蓝天。
 ---

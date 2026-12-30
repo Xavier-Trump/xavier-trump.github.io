@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Understanding ThunderRoc 09: Why Old Tickets Keep Their Fields · Trump X.&#39;s Blog</title>
+  <meta name="description" content="Start with a form revision number and two snapshots to see how a ticket keeps the fields from the moment it was submitted.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-09">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-09">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-09">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-09">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-09">
+  <meta property="og:title" content="Understanding ThunderRoc 09: Why Old Tickets Keep Their Fields">
+  <meta property="og:description" content="Start with a form revision number and two snapshots to see how a ticket keeps the fields from the moment it was submitted.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-09-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Understanding ThunderRoc 09: Why Old Tickets Keep Their Fields">
+  <meta name="twitter:description" content="Start with a form revision number and two snapshots to see how a ticket keeps the fields from the moment it was submitted.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-09-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-09.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["revision", "snapshot", "detail", "experiment", "quiz"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>Understanding ThunderRoc 09: Why Old Tickets Keep Their Fields</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>An administrator renames “Device number” in the repair request form to “Device number (new)” and saves. When they open the morning's ticket again that afternoon, the old label and the old options are still there, and the values that were filled in have not changed either. The form and the ticket are not tied to one record. The ticket kept a copy of its own at the moment it was created.</p>
+<p>Forms like this are not hard-coded. What the administrator changes in the form designer is a JSON document: the <code>id</code>, <code>type</code> and <code>options</code> of each widget in <code>widgetList</code> decide which fields appear on the page and what values they can take.</p>
+<p><code>TicketService.Form</code> returns exactly this <code>TicketForm</code>. The form page only draws the <code>schema</code>, and on submit it sends the <code>revision</code> and <code>values</code> back to <code>Create</code> together.</p>
+<h2 id="revision"><a href="#revision">A form has a revision number</a></h2>
+<p><code>resolveTicketForm</code> in <code>internal/service/ticket_service.go</code> builds a <code>model.TicketForm</code> from the <code>SchemaJSON</code> of the current service release version. When it passes the <code>ParseFormSchema</code> check in <code>internal/service/form_schema.go</code>, <code>Mode</code> is <code>custom</code> and <code>Revision</code> has the format <code>&lt;serviceKey&gt;-v&lt;version&gt;-custom-&lt;first 16 characters of the hash&gt;</code>. With no schema configured, <code>Mode</code> is <code>basic</code>. When the structure is invalid, it falls back to <code>fallback</code>, which gives only an empty basic form. Legacy IT repair requests go through <code>resolveLegacyITTicketForm</code>, which looks up <code>sys_form.form_content</code> from <code>itsm.ticket.formId</code>.</p>
+<p><code>ParseFormSchema</code> checks carefully. <code>widgetList</code> must have at least one entry. A field <code>id</code> must start with a letter, field names must be unique within a form, and reserved words such as <code>title</code> cannot be used. Widgets accept only the input, textarea, number, date, select, radio and checkbox types, and option values cannot repeat. The server re-parses the <code>SchemaJSON</code> it saved itself instead of taking the structure the browser sends at face value. The form API also sends the current <code>Revision</code> every time, and the page sends it back unchanged on submit.</p>
+<p>The default IT repair request also keeps an early configuration. <code>itsm.ticket.formId</code> points to a template in <code>sys_form</code>, whose content is in <code>Form.Content</code>. An empty config is <code>basic</code>. An invalid id, a missing template or a schema parse failure lands on <code>fallback</code>. In <code>fallback</code> mode, <code>Create</code> accepts the request only when it receives <code>acceptFallback: true</code>, so the backend cannot quietly downgrade the form for an applicant who does not know.</p>
+<p>This Revision is computed from the template content, like a fingerprint. Change one character in the template and the hash changes, so the revision number changes with it. <code>validateTicketCreate</code> in <code>Create</code> first compares <code>input.revision</code> with the current <code>Revision</code>, and returns <code>ErrTicketFormChanged</code> when they do not match. If the active version changes after the form opens in the browser, someone who submits with an old Revision only gets “The repair request form has changed. Please refresh.”</p>
+<h2 id="snapshot"><a href="#snapshot">Two snapshots remember how it looked</a></h2>
+<p>Suppose a single-select field is called “Location” and option value 2 means “Entire floor”. If option 2 is later changed to “Meeting room”, an old ticket that stored only the number 2 could be read wrong. Save the options and the value together, and the detail view knows where 2 pointed at the time.</p>
+<p><a href="../assets/images/thunderroc/en/thunderroc-09.svg"><img alt="Two tickets store the value 2. Their snapshots preserve the option label that applied to each ticket." src="../assets/images/thunderroc/en/thunderroc-09.svg"/></a></p>
+<p><code>Ticket</code> in <code>internal/model/ticket.go</code> has <code>FormMode</code> and <code>FormRevision</code>, and also <code>SchemaSnapshot</code> and <code>ValuesSnapshot</code>. The two JSON fragments returned after <code>validateTicketCreate</code> passes are written into these two columns as they are. <code>SchemaSnapshot</code> is the whole form structure, including field labels and option lists. <code>ValuesSnapshot</code> is the field values filled in this time. <code>ValidateFormValues</code> checks only against the structure the server read. Required fields, numeric ranges, dates and options must match, unknown fields are rejected, and a multiple selection cannot repeat.</p>
+<p><code>validateTicketCreate</code> also treats each <code>Mode</code> differently. <code>basic</code> and <code>fallback</code> accept no extra fields, and <code>fallback</code> must also carry the flag that agrees to the downgrade. Only <code>custom</code> validates <code>values</code> field by field. <code>SchemaSnapshot</code> is the structure after the server parses it, <code>ValuesSnapshot</code> is the result of serializing <code>input.values</code>, and the two strings go into the same <code>itsm_ticket</code> row together with <code>FormRevision</code>.</p>
+<h2 id="detail"><a href="#detail">The detail view reads its own snapshot</a></h2>
+<p><code>TicketService.Detail</code> passes <code>ticket.SchemaSnapshot</code> and <code>ticket.ValuesSnapshot</code> to <code>model.TicketDetail</code> without reading the current template. So a template change applies to the next new ticket, while the old ticket's fields, labels and options stay exactly as they were. <code>snapshotItems</code> in <code>thunderroc-ui/src/views/itsm/index.vue</code> uses <code>detail.schema.widgetList</code> to find fields, and <code>formatSnapshotValue</code> turns values back into the Chinese option labels through the snapshot's <code>optionItems</code>, joining multiple selections with the Chinese enumeration comma. What you see on an old ticket's detail page is really the form as it was at submission.</p>
+<p>If <code>validTicketJSON</code> cannot read the snapshot, it reports “Ticket N has an invalid form snapshot” outright and does not quietly swap in today's template.</p>
+<h2 id="experiment"><a href="#experiment">Try it yourself</a></h2>
+<p>Run from the repository root:</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run 'Test(TicketCreateCustomValidatesAndSnapshots|TicketFormUsesVersionedReleaseSchemaAndRevision|TicketCreateRechecksReleaseVersionInsideTransaction)'
+</code></pre>
+<p>Before you run, make a prediction. When a ticket is created from the old template, <code>FormRevision</code> starts with <code>custom-42-</code>. After “Device number” is changed to “Device number (new)”, the new <code>Revision</code> no longer equals the old value, and submitting with the old <code>Revision</code> returns <code>ErrTicketFormChanged</code>. The first ticket's snapshot has no “Device number (new)”, and the second one does. The <code>admin-v3-custom-</code> one should carry a 16-character hash suffix. When a new version is re-read inside the transaction, no ticket or event is left behind.</p>
+<p>To confirm the assertions are looking at the snapshot, search for the <code>detailValue</code> lines in the first test. They take the detail of ticket 1 and assert that <code>Schema</code> is still the old template and that <code>len(detail.Events)</code> is 1.</p>
+<p>For the frontend test, keep the Chinese test name in the command. It selects the case that checks historical labels against saved snapshots. The expected Go output is <code>ok</code> followed by the package path and elapsed time. Actual time varies by machine. You can also run <code>npm test -- src/views/itsm/index.test.ts -t "历史工单详情按提交时快照显示旧标签"</code> inside <code>thunderroc-ui</code> to see the old wording such as the old device number, Entire floor, Meeting room and Network.</p>
+<h2 id="quiz"><a href="#quiz">Quiz</a></h2>
+<ol>
+<li>You are filling in the form when an administrator publishes a new template. What happens when you submit?</li>
+<li>After the template is revised, why does an old ticket's detail still show the old labels?</li>
+<li>What do <code>SchemaSnapshot</code> and <code>ValuesSnapshot</code> each store?</li>
+</ol>
+<p>Reference answers:</p>
+<ol>
+<li><code>resolveTicketForm</code> returns a different <code>Revision</code>. <code>validateTicketCreate</code> sees that the old <code>Revision</code> in the request no longer matches and returns <code>ErrTicketFormChanged</code>. Reopen the form to get the new version, then submit again.</li>
+<li><code>TicketService.Detail</code> returns the <code>SchemaSnapshot</code> written when the ticket was created, with the field labels and options from that time. It does not read the current form. The frontend <code>snapshotItems</code> renders from this snapshot.</li>
+<li>The first is the form structure at the time (<code>widgetList</code>), and the second is the field values at the time. They are stored in separate columns and both belong to this ticket.</li>
+</ol>
+<hr/>
+<p><a href="https://github.com/ThunderRocLabs/ThunderRoc/blob/2fd8ee89adbdefa1d511f4697fd7c9ab1899313e/internal/service/ticket_service.go#L572">Source code</a> · <a href="thunderroc-08.html">Previous</a> · <a href="thunderroc-10.html">Next</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-09-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#revision">A form has a revision number</a>
+      <a href="#snapshot">Two snapshots remember how it looked</a>
+      <a href="#detail">The detail view reads its own snapshot</a>
+      <a href="#experiment">Try it yourself</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-09-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-09-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

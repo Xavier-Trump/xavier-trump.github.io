@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, HTTP]
+tags: [ThunderRoc]
 ---
 
 填完标题和描述，点一下「提交报修」，页面上的字就成了一张工单。中间隔着一次 HTTP 请求和一份 JSON。HTTP 是浏览器和服务端约好的说话方式：请求说清要向谁做什么，响应带回结果怎样。JSON 是两者拿来装数据的文本格式。把请求、响应和等待的过程拆开看，浏览器里的 Network 面板会把它们原样记下来。

@@ -5,7 +5,7 @@ date: 2026-12-30
 updated: 2026-12-30
 category: 笔记
 series: thunderroc
-tags: [ThunderRoc, Docker]
+tags: [ThunderRoc]
 ---
 
 在浏览器里打开 `http://127.0.0.1:8088/`，雷鹏给你一个页面。在后面接上 `dev-api/health`，屏幕上只剩一小段文字。这两个地址只差一截路径，最后接活的却是两个程序。
