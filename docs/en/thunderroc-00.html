@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" data-copied="Copied" data-manual-copy="Copy failed. Please copy the link manually.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThunderRoc OS Architecture: Six Requests, One Ticket · Trump X.&#39;s Blog</title>
+  <meta name="description" content="A MariaDB deadlock explains why ThunderRoc separates retries from competing writes, locks workflow instances, and keeps asset handover in one Go service.">
+  <link rel="canonical" href="https://trumpx803.com/en/thunderroc-00">
+  <link rel="alternate" hreflang="zh-CN" href="https://trumpx803.com/thunderroc-00">
+  <link rel="alternate" hreflang="en" href="https://trumpx803.com/en/thunderroc-00">
+  <link rel="alternate" hreflang="x-default" href="https://trumpx803.com/thunderroc-00">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trump X.&#39;s Blog">
+  <meta property="og:url" content="https://trumpx803.com/en/thunderroc-00">
+  <meta property="og:title" content="ThunderRoc OS Architecture: Six Requests, One Ticket">
+  <meta property="og:description" content="A MariaDB deadlock explains why ThunderRoc separates retries from competing writes, locks workflow instances, and keeps asset handover in one Go service.">
+  <meta property="og:image" content="https://trumpx803.com/en/thunderroc-00-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ThunderRoc OS Architecture: Six Requests, One Ticket">
+  <meta name="twitter:description" content="A MariaDB deadlock explains why ThunderRoc separates retries from competing writes, locks workflow instances, and keeps asset handover in one Go service.">
+  <meta name="twitter:image" content="https://trumpx803.com/en/thunderroc-00-card.png">
+  <meta name="generator" content="Trump X. / Markdown">
+  <meta property="article:published_time" content="2026-12-30T00:00:00+08:00">
+  <meta property="article:modified_time" content="2026-12-30T00:00:00+08:00">
+  <link rel="alternate" type="application/rss+xml" title="Trump X.&#39;s Blog" href="https://trumpx803.com/en/rss.xml">
+  <link rel="icon" href="../assets/images/dog.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
+  <script src="../assets/js/blog.js?v=4"></script>
+  <script defer src="../assets/js/share.js?v=4"></script>
+  <script defer src="../assets/js/reading-stats.js?v=3"></script>
+  <script defer src="../assets/js/reading.js?v=3"></script>
+</head>
+<body id="top" class="post-page">
+  <header class="wrap">
+    <a class="brand" href="index.html" aria-label="Trump X.&#39;s Blog · Home"><img src="../assets/images/dog.svg" alt="" width="42" height="42"><span>Trump X.<span>'s Blog</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="archive.html" aria-current="location">Posts</a>
+      <a href="about.html">About</a>
+      <a id="language" class="language" href="../thunderroc-00.html" hreflang="zh-CN"
+         aria-label="切换到中文" title="切换到中文" data-anchors='["boundaries", "topology", "deadlock", "concurrency", "time", "metrics", "assistant", "scale", "interview"]'>中文</a>
+      <button hidden id="theme" aria-label="Dark mode" title="Toggle light and dark modes">
+        <svg class="moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+    <div class="chapter-bar" hidden>
+      <button id="toc-toggle" popovertarget="chapters" aria-label="Table of contents">
+        <svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 22" fill="var(--marker)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 2h14v18l-7-5-7 5Z"/></svg>
+        <span>On this page</span>
+      </button>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main class="wrap reading">
+    <article data-note="true">
+      <div class="article-links">
+        <a class="back" href="archive.html">← All posts</a>
+<a class="back column-link" href="column-thunderroc.html">← Back to column: Understanding ThunderRoc</a>      </div>
+      <h1>ThunderRoc OS Architecture: Six Requests, One Ticket</h1>
+      <div class="meta">
+        <time datetime="2026-12-30">Dec 30, 2026</time>
+        <span class="topic">Notes</span>
+        <span id="reading-stats" data-singular="{count} word · {minutes} min read" data-plural="{count} words · {minutes} min read"></span>
+      </div>
+      <p id="stale-note" hidden>This note is over six months old. Some steps may have changed in newer versions.</p>
+      <div class="prose">
+        <p>If an interviewer asked me to explain ThunderRoc, I’d start with a failed acceptance test.</p>
+<p>Six clients submitted the same repair request on behalf of the same user at the same time. We expected one ticket in the database and six receipts with the same ticket number. On the first run MariaDB returned <strong>error 1213, a deadlock</strong>.</p>
+<p>The fix changed a few lines. Previously, retries by the same user shared a temporary ticket number. Now <strong>every insert attempt gets a different temporary number</strong>. Why introduce a difference between writes when the whole point is to prevent duplicates? <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/docs/S01-STATUS.md#L16">Acceptance log</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/commit/24115f75e8b1bbf13161973a091641b11cdc45fa">Patch 24115f7</a></p>
+<p>Three things have distinct identities here. A request can travel over the network several times. A ticket can change many times. A single business action should take effect once. The database needs a way to tell all three apart.</p>
+<h2 id="boundaries"><a href="#boundaries">One broken laptop, three decisions</a></h2>
+<p>ThunderRoc is an internal collaboration platform. Lin reports a broken laptop and requests a spare. A manager approves the request today. An equipment administrator hands over the spare tomorrow.</p>
+<p>All three tasks fit in a single inbox. To find the boundaries in the code, ask who can act next and which record changes when they do.</p>
+<table>
+<thead>
+<tr>
+<th>Business question</th>
+<th>Decision maker</th>
+<th>Authoritative record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who owns the repair?</td>
+<td>An engineer claims it or a supervisor assigns it</td>
+<td>Ticket status, assignee and version</td>
+</tr>
+<tr>
+<td>Who approves the spare?</td>
+<td>The deployed process selects the next step</td>
+<td>Process instance and active tasks</td>
+</tr>
+<tr>
+<td>Who has the spare in hand?</td>
+<td>An administrator confirms the handover</td>
+<td>Asset owner and issue record</td>
+</tr>
+</tbody>
+</table>
+<p>ThunderRoc already has a visual designer and a BPMN engine written in Go. Yet the team gave repairs their own state machine. BPMN provides a graphical vocabulary for rules that vary across organizations, such as sending purchases above 5,000 yuan to Finance. Repairs depend on rules enforced on every write. Requesters cannot claim their own tickets. A failed repair goes back to its engineer. A supervisor can put it back in the queue. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/docs/PRD.md#L18">Product decisions</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_action.go#L31">Ticket actions</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/wf_progress.go#L37">Routing</a></p>
+<p>We could model repairs entirely in BPMN. We would then have to decide whether claiming a task means taking responsibility for the ticket, whether withdrawing a process means requeuing a repair, and which assignee wins if two tables disagree. Today IT and facilities can reuse one set of claim and acceptance rules. The cost is visible in the designer. An administrator can publish a different form for facilities, but adding a new ticket state for issuing parts requires code.</p>
+<p>Suppose a new policy requires approval for repairs above 10,000 yuan. I’d let the workflow govern the budget and keep responsibility for the repair and final acceptance on the ticket. We’d still need a rule for what happens if someone cancels approval mid-repair. That’s a hypothetical extension. Equipment requests already show how these modules work together.</p>
+<h3>Would a workflow engine such as Flowable be a better fit?</h3>
+<p>A useful test is to change the business rule. “Both Engineering and Finance must sign off” maps to two parallel branches and a join. “Any two of three reviewers must approve” needs a completion condition and a decision about the remaining task. Giving three people access to one shared task implements yet another rule, where one person can finish it. ThunderRoc explicitly rejects sequential multi-instance tasks and multi-instance completion conditions in <code>checkMultiInstance</code>. A route named <code>/flowable</code> tells you little about engine compatibility.</p>
+<p>The embedded Go implementation keeps identity, business records and workflow writes inside one application. If customers routinely brought complex multi-instance definitions, I’d test representative XML files against a mature engine such as Flowable. I’d compare the tasks left open after the second vote, cancellation history and recovery after failure, then price in running a JVM service alongside Go and reconciling the two systems. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/docs/%E6%B5%81%E7%A8%8B%E8%AE%BE%E8%AE%A1%E5%99%A8%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md#L60">Designer support</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/wf_progress.go#L139">Execution guard</a></p>
+<h2 id="topology"><a href="#topology">What one Go service buys us</a></h2>
+<p><a href="../assets/images/thunderroc/en/thunderroc-architecture.svg"><img alt="Vue reaches one Go process through Nginx. Redis holds sessions. Tickets and workflows share MariaDB." src="../assets/images/thunderroc/en/thunderroc-architecture.svg"/></a></p>
+<p>Start at <code>newRouter</code> in <code>cmd/server/main.go</code>. It wires tickets, assets, workflows, knowledge and scheduled jobs into one process. The full deployment has three other containers. Nginx serves the Vue build and proxies API requests. Redis stores login sessions and other temporary data. MariaDB holds the business records. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/compose.full.yml">Compose</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/cmd/server/main.go#L149">Service wiring</a></p>
+<p><strong>One database commit can settle a decision across several modules.</strong> In <code>AssetService.Apply</code>, the service locks the asset, checks its state and any outstanding request, and constructs the workflow service with the same transaction handle, <code>tx</code>. It starts approval, inserts the application and writes the request ID back to the asset. If the last write fails, the process instance and the application roll back too. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/asset_service.go#L152">Asset request</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/repository/asset_repository.go#L17">Asset lock</a></p>
+<p>When does that transaction end? As soon as the application is recorded. A two-day approval doesn’t tie up a database lock for two days. The persisted <code>CurrentRequestID</code> tells the next applicant’s transaction to check the linked process. Later, <code>Handover</code> checks that approval finished, the requester is active and the asset still has no owner before writing <code>OwnerID</code>. “Approved, awaiting collection” is a valid state. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/asset_service.go#L232">Handover</a></p>
+<p>With separate asset and approval databases, a workflow might start successfully just before saving the application fails. An ordinary HTTP call cannot commit both databases atomically. One alternative is to save a pending application and an outbox message together, retry workflow creation in the background, deduplicate by application ID and reconcile cancellations. That gives each service an independent release cycle but introduces a pending state the user can see. For this tightly coupled write, I’d keep the local transaction.</p>
+<p>There’s also a deployment boundary. Each company gets its own Compose project, database, Redis, credentials and upload volume. Within a company, <code>serviceKey</code> distinguishes IT from facilities. A shared database with <code>tenant_id</code> could reduce infrastructure costs for many small customers. Every query, unique index, cache key and background job would have to enforce that boundary. Separate deployments move much of that work to upgrades, backups and recovery. Operators still need to control access to the shared host. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/deploy/tenant.mjs">Tenant tooling</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/README.md#L91">Deployment</a></p>
+<h2 id="deadlock"><a href="#deadlock">Why six attempts need six temporary numbers</a></h2>
+<p>MariaDB allocates an auto-incrementing <code>id</code> on insert. The final human-readable number, such as <code>IT-000043</code>, depends on it. The <code>ticket_no</code> column must already be unique and non-null at insertion time. The service inserts a placeholder, replaces it with the final number once it has the ID, then writes a creation event. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service.go#L190">Creation transaction</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/model/ticket.go#L58">Schema</a></p>
+<p>The old placeholder derived from the user ID and request key. Concurrent retries competed for one temporary unique value before reaching the event table, then had to change it. The patch gives each attempt a <code>P-</code> prefix and an independent UUID. The report records the deadlock and the result of the change. Reconstructing the exact lock cycle would require the original deadlock trace.</p>
+<p>What if both inserts succeed? Two unique constraints on the event table matter here.</p>
+<table>
+<thead>
+<tr>
+<th>Columns</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ticket_id, version</code></td>
+<td>Only one event can occupy a particular version of a ticket.</td>
+</tr>
+<tr>
+<td><code>actor_id, action, request_key, target_id</code></td>
+<td>One actor can record a given action on a target only once for a given request key.</td>
+</tr>
+</tbody>
+</table>
+<p>The clever part of creation is <strong><code>target_id = 0</code></strong>. The two transactions get different ticket IDs. Using each new ID as its own deduplication target would make the composite keys different too. Both creates use zero to represent the absence of a pre-existing target. Later actions, such as claiming and returning a ticket, use the existing ticket ID. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/model/ticket.go#L86">Event indexes</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service.go#L243">Creation event</a></p>
+<p><a href="../assets/images/thunderroc/en/thunderroc-retry.svg"><img alt="A and B insert distinct placeholders. The unique event key allows A to commit. B rolls back and reads the original receipt." src="../assets/images/thunderroc/en/thunderroc-retry.svg"/></a></p>
+<p>Assume both attempts pass the initial lookup. A commits. B hits the duplicate event key and rolls back its entire transaction, including its newly inserted ticket. Outside that transaction, the service looks up A’s event, checks the payload digest, requester, service and asset, then returns the stored receipt. A different payload with the same key gets application code 409. The first lookup saves work on routine retries. The database settles the race when both lookups miss. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service.go#L261">Conflict handling</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service.go#L754">Receipt checks</a></p>
+<p>Suppose the response gets lost and an engineer claims the ticket before Lin retries. The original receipt may still say <code>open</code> at version 1. It answers “Did my submission succeed?” To find out who’s working on it now, the browser fetches the current details. Vue stores uncertain submissions in <code>sessionStorage</code> so a refresh in the same tab can reuse the original <code>requestId</code>. A fresh submission with a fresh ID expresses a new intent. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/thunderroc-ui/src/views/itsm/pendingWrites.ts#L30">Pending writes</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/thunderroc-ui/src/views/itsm/index.vue#L1124">Submission</a></p>
+<p>A Redis <code>SET NX</code> key with a timeout could stop some duplicates. But what happens if the database rolls back after the key is set? What if the process crashes after commit and before caching the receipt? ThunderRoc already has the event, receipt and business data in one database. Committing them together closes both gaps. Retention becomes part of the contract. Deleting old events would require deciding how long old requests remain safe to retry.</p>
+<h2 id="concurrency"><a href="#concurrency">Why a claim still needs a version number</a></h2>
+<p>Zhou and Chen each click Claim once. They have different identities and request keys. Both requests are legitimate. Here the rule is <strong>only one write may advance a given version of a ticket</strong>.</p>
+<p>This is the claim branch of <code>TransitionTicket</code> expressed as simplified SQL, omitting timestamps. Both engineers loaded version 1.</p>
+<pre><code class="language-sql">UPDATE itsm_ticket
+SET assignee_id = ?, status = 'in_progress', version = version + 1
+WHERE id = ? AND version = 1 AND status = 'open'
+  AND assignee_id IS NULL AND applicant_id &lt;&gt; ?;
+</code></pre>
+<p>The first and last parameters are the current engineer’s ID. If Zhou commits first, the row is at version 2 and Chen’s conditions match zero rows. The repository checks <code>RowsAffected == 1</code>. The service inserts an event only for a successful update. If that insert fails, the new assignee and version roll back together. Optimistic concurrency here means the page read reserves nothing. The conditional update can still wait for a row lock. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/repository/ticket_repository.go#L185">Conditional update</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_action.go#L201">Action transaction</a></p>
+<p><strong>Interview follow-up. Could we drop <code>version</code> if we already check for an open ticket with no assignee?</strong></p>
+<p>Leave Chen’s page open at version 1. Zhou claims the ticket at version 2. A supervisor requeues it at version 3. The status is <code>open</code> again and the assignee is empty again. A status-only check would accept Chen’s stale action. The version captures the intervening changes. This is the ABA problem in a ticket queue.</p>
+<p>The response is easy to get wrong too. After losing the race, Chen may no longer be allowed to see the ticket. The service rechecks visibility. An invisible record gets application code 404. A visible record with a stale version can get 409. Historical acceptance runs on both fresh and upgraded installations recorded one success and one 404 in each of six rounds per environment. ThunderRoc carries these application errors inside HTTP 200 responses. Counting HTTP 409s in proxy logs would miss the contention. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_action.go#L283">Visibility</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/handler/ticket_handler.go#L339">Error mapping</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/docs/S01-STATUS.md#L26">Acceptance results</a></p>
+<h3>Why lock a whole workflow instance?</h3>
+<p>Imagine parallel engineering and finance approvals that should generate one purchase task once both finish. If each transaction updates only its own task, both could see the other task as unfinished and stop at the join. Each task looks correct in isolation. Nobody advances the process. The precise interleaving matters.</p>
+<p>For an ordinary approval, ThunderRoc uses <code>SELECT … FOR UPDATE</code> on the shared instance row. Inside the transaction it checks that the instance is running and the pending task still belongs to the assignee, saves history and variables, then inspects remaining active tasks at the parallel join. People can read and fill out their approvals concurrently. Only the final advancement of a given instance is serialized. Other instances have their own rows. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/repository/wf_instance_repository.go#L31">Instance lock</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/wf_task_service.go#L1156">Completion</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/wf_progress.go#L37">Parallel join</a></p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Shared state</th>
+<th>Cost of an alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who claims the ticket?</td>
+<td>One row can express the winning condition.</td>
+<td>Locking before reading also works but holds the lock through the decision.</td>
+</tr>
+<tr>
+<td>Can two branches advance?</td>
+<td>Several tasks decide the next step of one instance.</td>
+<td>An optimistic instance version would require reloading tasks and recomputing the path on conflict.</td>
+</tr>
+<tr>
+<td>Has creation already succeeded?</td>
+<td>No shared ticket row exists yet.</td>
+<td>A ticket version alone has nothing to compare. Creation needs a stable request identity.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="time"><a href="#time">What should a ticket remember?</a></h2>
+<p>A ticket has <code>version</code>, <code>service_version</code> and <code>form_revision</code>. To tell them apart, consider a form change. Lin opens a form in the morning. That afternoon an administrator changes location option 2 from “Entire floor” to “Meeting room,” shortens the response deadline from 30 minutes to 10 and publishes the new service version.</p>
+<ul>
+<li><strong>A ticket already filed that morning</strong> stores the schema, values, service version and absolute deadlines. It still shows “Entire floor” and keeps the original deadline. Duplicating the schema costs storage but lets each ticket explain its own data.</li>
+<li><strong>A form opened that morning and submitted later</strong> carries the old <code>form_revision</code>. Creation reads the configuration again inside the transaction. If the active revision has changed, the service asks for a refresh instead of silently changing the meaning of option 2.</li>
+<li><strong>An engineer claiming the old ticket</strong> submits its own <code>version</code>. That counter tracks ticket actions independently of configuration releases. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service.go#L190">Snapshots</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service.go#L688">Revision check</a></li>
+</ul>
+<p>Access has different requirements. Look at the regression case in commit <code>64a87af</code>. One person manages all facilities tickets but only their department’s IT tickets. Combining the two scopes first would produce global access. Checking for a management permission afterward would accidentally expose other departments’ IT tickets. The service filters roles by the current service first, then takes the union of scopes granting the same permission. A claim requires four permissions covering the queue, claiming, assigned tickets and resolution. The ticket must lie in the intersection of those four scopes. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/commit/64a87af">Role fix</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_boundary_test.go#L9">Service isolation</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service_test.go#L620">Scope intersection</a></p>
+<p>Even “current” has a delay. After verifying a JWT, the middleware loads the roles and permissions captured at login from Redis. The service can look up today’s published rules while the user’s session still carries yesterday’s roles. Immediate revocation requires invalidating the session. Compared with verifying a self-contained JWT alone, ThunderRoc takes on a Redis dependency in exchange for the ability to terminate individual sessions. Editing a role in the database alone cannot guarantee immediate revocation. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/middleware/auth.go#L33">Middleware</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/token_service.go#L50">Sessions</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_access.go#L43">Service roles</a></p>
+<h2 id="metrics"><a href="#metrics">How can a returned ticket count as resolved on time?</a></h2>
+<p>The deadline is 17:00. The engineer submits a fix at 16:50, Lin sends it back at 16:55, the engineer tries again at 17:20 and Lin closes the ticket at 17:30. Did the team meet its target?</p>
+<table>
+<thead>
+<tr>
+<th>Observation time</th>
+<th>Ticket view</th>
+<th>Operational metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16:55</td>
+<td>In progress again. The current resolution time is cleared.</td>
+<td>First resolution at 16:50 counts as on time. One return.</td>
+</tr>
+<tr>
+<td>17:30</td>
+<td>Closed. Latest resolution at 17:20.</td>
+<td>The 48-hour acceptance metric still excludes this ticket.</td>
+</tr>
+<tr>
+<td>16:50 two days later</td>
+<td>Still closed.</td>
+<td>The observation window has elapsed. The ticket enters both numerator and denominator.</td>
+</tr>
+</tbody>
+</table>
+<p><code>deskOpsFirstResolvedAt</code> finds the lowest-version <code>resolve</code> event. <code>accumulateDeskServiceMetrics</code> uses that time for the resolution target and waits for the full acceptance window to elapse before counting the sample. A manager asking how long users waited for a working fix should also look at returns and time to closure. The first-resolution figure alone hides the extra half hour. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_ops_metrics.go#L145">Metrics</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_ops_scan.go#L427">First resolution</a></p>
+<p>That’s a third use for the event table alongside the timeline and retry receipts. In a fully event-sourced design, replaying the event stream should reconstruct the state. ThunderRoc updates the main record directly. Its events lack the full original form and asset data. Lists are cheap to read without replay, but a maintenance script that changes status outside the action transaction can make the UI and the reports disagree.</p>
+<h2 id="assistant"><a href="#assistant">The model can suggest a fix. Who can assign the ticket?</a></h2>
+<p>One test gives the model output valid JSON, a valid network category and a summary. It also includes <code>"dispatchAssignee":7</code>. The test expects the service to reject that output. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_knowledge_assistant_test.go#L241">Model output test</a></p>
+<p>Two features can look like recommendations on the screen. The assistant retrieves relevant knowledge and classifies the ticket locally. An optional external model can help with suggestions. A timeout or invalid output falls back to local results. The assignment screen ranks eligible engineers by workload. When a supervisor confirms, the transaction rechecks the supervisor’s permissions, the target engineer’s eligibility and the ticket version. Someone else might have claimed it while the list was open. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_knowledge_assistant.go#L95">Suggestions</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_dispatch.go#L181">Assignment</a></p>
+<p>Automating assignment would require a policy for shifts, workload limits, failed assignments and accountability. Even a perfect classifier wouldn’t define those rules. I would ask two separate questions in a review. How often is the advice useful? That takes real examples and feedback. Can bad advice give a ticket to someone ineligible? That depends on enforcement in the write path. These tests cover part of the second question.</p>
+<h2 id="scale"><a href="#scale">Where I’d measure first at ten times the scale</a></h2>
+<p>I would start with reminder scans. <code>Scan</code> loads active tickets, related events and active users. For each unclaimed ticket, <code>notifyQueue</code> loops over active users to decide who should hear about it. For 2,000 unclaimed tickets and 5,000 active users, that loop alone visits <strong>10 million candidate pairs per scan</strong>. This is a count derived from the loops. The scanner caches users and scopes. The estimate tells us neither the SQL query count nor the production latency. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_ops_scan.go#L12">Scan</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_ops_scan.go#L136">Candidate loop</a></p>
+<p>Would more Go replicas help? Each process starts its own scheduler. Several replicas could repeat the scan. Deduplication can prevent duplicate notifications from being stored while the repeated CPU work remains. Scanning also has a particular meaning. A ticket opened and claimed between scans might never generate an alert that it was available. That’s reasonable for an actionable inbox. It would be inadequate for a subscriber promised every transition. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/cmd/server/main.go#L233">Scheduling</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/desk_ops_scan.go#L380">Deduplication</a></p>
+<p>I’d measure p95 scan duration, candidates examined, notifications inserted and time from deadline to alert. If a one-minute job regularly takes a minute to run, I’d narrow candidates by service and role, keep the final per-ticket access check, and coordinate scheduling across instances. If subscribers need every change, an outbox written in the same transaction as the ticket would support retries and consumer deduplication. Deadlines still need a timer. A ticket can become overdue without anyone touching it.</p>
+<h2 id="interview"><a href="#interview">What I can defend in an interview</a></h2>
+<p>AI generated much of this code. These are the follow-up questions I’d use to check how much of the design I can explain and verify.</p>
+<p><strong>“Can you guarantee that deadlocks are gone?”</strong> I can point to the original source of contention, the patch and three historical six-way runs against MariaDB after the change. Investigating another 1213 would require its own deadlock log, transaction order and index details. Those three runs cover this specific scenario. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/docs/S01-STATUS.md#L16">Original report</a></p>
+<p><strong>“Would you drop the event table?”</strong> The main row could still tell us who owns the ticket. We’d lose the original receipt, first resolution time and number of returns. Before dropping it we’d have to decide where each responsibility goes and how to migrate historical records. Restoring just the main ticket table from backup would pose the same problem.</p>
+<p><strong>“What did you actually verify?”</strong> On revision <code>cb9d8f5</code> I reran 15 top-level tests covering conditional updates, retries, transaction rollback, service isolation, configuration changes, metrics, assignment eligibility and model fallback. Here are three you can run from the repository root.</p>
+<pre><code class="language-powershell">go test -count=1 ./internal/service -run '^Test(TicketActionEventFailureRollsBack|CompleteTask_Rollback|DefaultITExcludesDedicatedRolesUntilExplicitlyGranted)$' -v
+</code></pre>
+<p>The first fails an event insert and checks that the ticket stays at version 2. The second simulates a changed assignee or a failed history write and checks for rollback. The third gives one person global facilities access and department-level IT access, then checks for scope leakage. These use in-memory stores or SQL mocks. The real MariaDB concurrency figures come from earlier isolated acceptance runs. To reproduce that part, start with <code>TestTicketServiceClaimRaceA03</code> and the integration setup instructions. <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_service_test.go#L1208">Ticket rollback</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/wf_progress_tx_test.go#L15">Workflow rollback</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/internal/service/ticket_integration_test.go#L244">Database race</a> · <a href="https://github.com/ThunderRocLabs/ThunderRocOS/blob/cb9d8f56e3c244f773da757387d5d3eb41a34c98/README.md#L260">Test setup</a></p>
+<p>Here is my closing question. Lin sends the same request six times. Zhou and Chen each try to claim the ticket. Both are eligible, one succeeds and nothing else happens. What should we find in the database? One ticket at version 2, one assignee and two events. If any count differs, the transactions and indexes above give us a place to start looking.</p>
+<p><a href="thunderroc-01.html">Follow a ticket from the requester’s and engineer’s perspectives</a></p>
+      </div>
+      <div class="post-tags">
+        <a href="archive.html?tag=ThunderRoc">#ThunderRoc</a>
+      </div>
+      <div class="article-end">
+        <span>Last updated <time class="updated" datetime="2026-12-30">Dec 30, 2026</time></span>
+        <div class="copy-action">
+          <button data-copy="article" hidden>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link
+          </button>
+          <a class="action" data-dialog="poster" href="thunderroc-00-poster.png">Share poster</a>
+          <textarea readonly hidden rows="2" aria-label="Post URL"></textarea>
+          <span role="status"></span>
+        </div>
+      </div>
+      <section class="related">
+        <h2>Related posts</h2>
+        <a href="thunderroc-01.html">
+          Understanding ThunderRoc 01: Who Can Close a Ticket?
+        </a>
+        <a href="thunderroc-02.html">
+          Understanding ThunderRoc 02: From Port 8088 to Port 8080
+        </a>
+        <a href="thunderroc-03.html">
+          Understanding ThunderRoc 03: Following a Ticket Title Through Vue
+        </a>
+      </section>
+    </article>
+    <aside id="chapters" class="contents" aria-label="Table of contents">
+      <img class="notebook" src="../assets/images/notebook.webp" width="480" height="270" alt="">
+      <strong>On this page</strong>
+      <a href="#boundaries">One broken laptop, three decisions</a>
+      <a href="#topology">What one Go service buys us</a>
+      <a href="#deadlock">Why six attempts need six temporary numbers</a>
+      <a href="#concurrency">Why a claim still needs a version number</a>
+      <a href="#time">What should a ticket remember?</a>
+      <a href="#metrics">How can a returned ticket count as resolved on time?</a>
+      <a href="#assistant">The model can suggest a fix. Who can assign the ticket?</a>
+      <a href="#scale">Where I’d measure first at ten times the scale</a>
+      <a href="#interview">What I can defend in an interview</a>
+      <a href="#top" class="to-top" hidden>Back to top ↑</a>
+    </aside>
+  </main>
+  <dialog id="poster" aria-labelledby="poster-heading">
+    <form method="dialog">
+      <h2 id="poster-heading">Share poster</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <img src="thunderroc-00-poster.png" alt="Post poster with a QR code linking to the article" loading="lazy" width="1080" height="1440">
+    <p class="poster-hint" hidden>Touch and hold to save.</p>
+    <a class="action" download href="thunderroc-00-poster.png" data-full-size="View full-size image">Save poster</a>
+  </dialog>
+  <footer class="wrap">
+    <a class="copyright" href="https://github.com/Xavier-Trump/xavier-trump.github.io/blob/main/COPYRIGHT.md" title="Copyright notice"><span>© 2026 Trump X.</span> <span>All Rights Reserved.</span></a>
+    <div class="site-links">
+      <a data-dialog="subscribe" href="rss.xml"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a>
+      <a href="../sitemap.xml">Sitemap</a>
+      <a href="https://github.com/Xavier-Trump/xavier-trump.github.io">Source code <svg class="external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="subscribe" aria-labelledby="subscribe-heading">
+    <form method="dialog">
+      <h2 id="subscribe-heading">Subscribe by RSS</h2>
+      <button aria-label="Close">×</button>
+    </form>
+    <p>Add this address to your RSS reader to get new posts.</p>
+    <div class="copy-action">
+      <textarea readonly rows="2" aria-label="Feed URL">https://trumpx803.com/en/rss.xml</textarea>
+      <button class="action" data-copy="rss">Copy URL</button>
+      <a href="rss.xml">Open RSS feed</a>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>

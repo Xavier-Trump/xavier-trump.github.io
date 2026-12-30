@@ -8,6 +8,16 @@
     <atom:link href="https://trumpx803.com/en/rss.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
     <item>
+      <title>ThunderRoc OS Architecture: Six Requests, One Ticket</title>
+      <link>https://trumpx803.com/en/thunderroc-00</link>
+      <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-00</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>Notes</category>
+      <description>A MariaDB deadlock explains why ThunderRoc separates retries from competing writes, locks workflow instances, and keeps asset handover in one Go service.</description>
+    </item>
+    <item>
       <title>Understanding ThunderRoc 01: Who Can Close a Ticket?</title>
       <link>https://trumpx803.com/en/thunderroc-01</link>
       <guid isPermaLink="true">https://trumpx803.com/en/thunderroc-01</guid>

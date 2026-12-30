@@ -9,7 +9,7 @@ ThunderRoc is an enterprise collaboration platform I built with AI. Here’s a q
 
 I will start with a network cable and learn what I built all over again. The example is the repair ticket in ThunderRoc’s test code: “The third-floor meeting room cannot connect to the intranet.”
 
-This series has 12 posts. The first four follow the applicant, from opening a page to the browser sending a request. The middle four follow that request and see how Go accepts a ticket, how the database keeps its records, and how two people race to claim a ticket. The last four apply this knowledge to a form redesign, a purchase approval flow, reproducing a fault, and designing a new feature. After each post, add one stroke to the diagram on your paper.
+The [architecture review](thunderroc-00.md) explains the design. The next 12 posts are hands-on exercises. The first four follow the applicant, from opening a page to the browser sending a request. The middle four follow that request and see how Go accepts a ticket, how the database keeps its records, and how two people race to claim a ticket. The last four apply this knowledge to a form redesign, a purchase approval flow, reproducing a fault, and designing a new feature. After each post, add one stroke to the diagram on your paper.
 
 ## Sketch the Two Roles {#roles}
 

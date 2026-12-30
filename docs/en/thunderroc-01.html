@@ -71,7 +71,7 @@
       <div class="prose">
         <p>ThunderRoc is an enterprise collaboration platform I built with AI. Here’s a question I want to be able to answer. Suppose someone points at the screen and asks me, “The engineer already clicked Resolved. Why is there still a ticket sitting there?” Can I explain why?</p>
 <p>I will start with a network cable and learn what I built all over again. The example is the repair ticket in ThunderRoc’s test code: “The third-floor meeting room cannot connect to the intranet.”</p>
-<p>This series has 12 posts. The first four follow the applicant, from opening a page to the browser sending a request. The middle four follow that request and see how Go accepts a ticket, how the database keeps its records, and how two people race to claim a ticket. The last four apply this knowledge to a form redesign, a purchase approval flow, reproducing a fault, and designing a new feature. After each post, add one stroke to the diagram on your paper.</p>
+<p>The <a href="thunderroc-00.html">architecture review</a> explains the design. The next 12 posts are hands-on exercises. The first four follow the applicant, from opening a page to the browser sending a request. The middle four follow that request and see how Go accepts a ticket, how the database keeps its records, and how two people race to claim a ticket. The last four apply this knowledge to a form redesign, a purchase approval flow, reproducing a fault, and designing a new feature. After each post, add one stroke to the diagram on your paper.</p>
 <h2 id="roles"><a href="#roles">Sketch the Two Roles</a></h2>
 <p>On the left of the paper, write “Lin, the applicant”. On the right, write “Zhou, the engineer”. In the middle, draw a sticky note with the location, the fault, and a ticket number you make up. From here on, the two people always talk about the same ticket.</p>
 <p>Zhou replaces the network cable, and the network icon on the computer comes back. He writes “Replaced the network cable” in the resolution. Lin goes back to the meeting room, opens the internal portal, and the page is still spinning.</p>
@@ -122,14 +122,14 @@ v6   Lin confirms the fix        closed        Closed
       </div>
       <section class="related">
         <h2>Related posts</h2>
+        <a href="thunderroc-00.html">
+          ThunderRoc OS Architecture: Six Requests, One Ticket
+        </a>
         <a href="thunderroc-02.html">
           Understanding ThunderRoc 02: From Port 8088 to Port 8080
         </a>
         <a href="thunderroc-03.html">
           Understanding ThunderRoc 03: Following a Ticket Title Through Vue
-        </a>
-        <a href="thunderroc-04.html">
-          Understanding ThunderRoc 04: What Does the Browser Send?
         </a>
       </section>
     </article>

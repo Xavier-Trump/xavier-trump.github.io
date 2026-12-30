@@ -8,6 +8,16 @@
     <atom:link href="https://trumpx803.com/rss.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0800</lastBuildDate>
     <item>
+      <title>雷鹏 OS 架构复盘｜六个请求，为什么只能建一张工单？</title>
+      <link>https://trumpx803.com/thunderroc-00</link>
+      <guid isPermaLink="true">https://trumpx803.com/thunderroc-00</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <atom:updated>2026-12-30T00:00:00+08:00</atom:updated>
+      <dc:creator>Trump X.</dc:creator>
+      <category>笔记</category>
+      <description>从一次 MariaDB 死锁出发，拆解雷鹏如何划分工单与审批、处理并发和重试，以及这套单体架构应该先测哪处瓶颈。</description>
+    </item>
+    <item>
       <title>读懂雷鹏 01｜网线换了，谁能关掉这张单？</title>
       <link>https://trumpx803.com/thunderroc-01</link>
       <guid isPermaLink="true">https://trumpx803.com/thunderroc-01</guid>
