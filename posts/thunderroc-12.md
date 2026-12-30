@@ -45,6 +45,8 @@ tags: [ThunderRoc, 工程实践]
 
 如果把唯一约束放到「工单编号和请求标识的组合」上，哪一行会出问题？最后一行。A 和 B 是两个不同的组合，数据库会允许它们同时存在。
 
+[![评分设计草案。确认身份、工单状态和分值后，首次提交保存评分，同一请求原样重试返回原结果，其他重复提交拒绝。](assets/images/thunderroc/thunderroc-12.svg)](assets/images/thunderroc/thunderroc-12.svg)
+
 ## 让 AI 先交设计，再看差异 {#review}
 
 在干净的练习副本里打开终端。Git 用提交保存一份可以回看的项目版本，分支让这次实验有独立的名字。先确认 `git status --short` 输出为空，再新建分支。

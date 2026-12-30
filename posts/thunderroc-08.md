@@ -18,6 +18,8 @@ tags: [ThunderRoc, 并发控制]
 
 ## 版本号让后到的更新失效 {#concurrency}
 
+[![两名工程师都读到版本 1。小周先更新成功，版本升至 2。小李的旧版本条件匹配零行。](assets/images/thunderroc/thunderroc-08.svg)](assets/images/thunderroc/thunderroc-08.svg)
+
 真正的竞争发生在 `internal/repository/ticket_repository.go` 的 `TransitionTicket`。它生成的更新条件包含 `id`、预期 `version`、来源 `status`，认领时还要求 `assignee_id IS NULL` 和 `applicant_id` 不是当前用户。更新成功时，状态变为 `in_progress`，版本加一，处理人写入当前用户。
 
 假设两人都读到版本 1。数据库先执行第一条更新，匹配一行，版本变成 2。第二条更新仍带着版本 1 和 `open`，此时匹配零行，`RowsAffected` 为 0。`internal/service/ticket_action.go` 的 `performTicketAction` 在同一个事务里更新工单并写入 `TicketEvent`，所以不会出现「工单已改、时间线没记」或相反的半成品。

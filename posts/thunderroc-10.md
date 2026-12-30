@@ -26,6 +26,8 @@ BPMN 是一套画业务流程图的标准符号：圆框是开始和结束，方
 
 ## 排他网关只走一条线 {#gateway}
 
+[![采购初审后，金额不超过 5000 元走经理审批，超过 5000 元走财务审批，随后汇合到采购下单。](assets/images/thunderroc/thunderroc-10.svg)](assets/images/thunderroc/thunderroc-10.svg)
+
 金额判断是一个 `exclusiveGateway`，两条出线各带一个 `<conditionExpression>`：
 
 ```xml

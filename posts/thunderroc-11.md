@@ -37,6 +37,8 @@ store.eventInsertError = errors.New("injected event failure")
 3. 处理人仍是 21。单子还在小周手里。
 4. 时间线仍有两条事件。失败的操作没有留下成功记录。
 
+[![从版本 2 提交处理结果，写入失败则回滚到版本 2，修复后重试成功才成为版本 3。](assets/images/thunderroc/thunderroc-11.svg)](assets/images/thunderroc/thunderroc-11.svg)
+
 把上面任意一项改坏，都会触发 `t.Fatalf`，测试会停下来，把现场信息打印出来。接下来 `store.eventInsertError = nil` 清掉故障，小周用相同的 `rollback-resolve` 请求标识和版本 2 再试。回执的版本应该是多少？
 
 ## 跑一次看结果 {#run}

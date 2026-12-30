@@ -70,6 +70,7 @@
       <div class="prose">
         <p>填完标题和描述，点一下「提交报修」，页面上的字就成了一张工单。中间隔着一次 HTTP 请求和一份 JSON。HTTP 是浏览器和服务端约好的说话方式：请求说清要向谁做什么，响应带回结果怎样。JSON 是两者拿来装数据的文本格式。把请求、响应和等待的过程拆开看，浏览器里的 Network 面板会把它们原样记下来。</p>
 <h2 id="request"><a href="#request">一个 POST 请求</a></h2>
+<p><a href="assets/images/thunderroc/thunderroc-04.svg"><img alt="浏览器先读取表单版本，提交时带上版本和请求标识。后端写入成功后返回单号。" src="assets/images/thunderroc/thunderroc-04.svg"/></a></p>
 <p><code>thunderroc-ui/src/views/itsm/index.vue</code> 的 <code>submitCreate</code> 校验通过后拼出 <code>payload</code>，交给 <code>sendCreate</code>，<code>sendCreate</code> 再调用 <code>thunderroc-ui/src/api/ticket.ts</code> 的 <code>createTicket</code>：</p>
 <pre><code class="language-ts">export function createTicket(data: CreateTicketInput) {
   return apiRequest&lt;ApiResponse&lt;TicketReceipt&gt;&gt;({ method: 'post', url: tickets, data })

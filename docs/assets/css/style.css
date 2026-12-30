@@ -389,6 +389,11 @@ li code { background: var(--paper); }
 .related a { display: flex; align-items: center; gap: 16px; }
 .related .cover { width: min(30%, 116px); flex: none; }
 .prose img { max-width: 100%; margin-block: 1em; }
+.prose img[src*="assets/images/thunderroc/"] {
+  margin: 1.5em auto;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
 .prose pre, .prose table { display: block; overflow-x: auto; }
 .prose pre { padding: 1em; border-radius: 8px; background: var(--soft); }
 .prose pre code { padding: 0; }

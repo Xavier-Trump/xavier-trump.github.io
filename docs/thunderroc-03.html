@@ -94,7 +94,7 @@ const titleLimit = 80
 <p><code>v-model="title"</code> 把输入框接到 <code>title</code>。每敲一下，<code>title.value</code> 变了，模板里读它的地方就重新渲染：字数用 <code>codePointLength(title.trim())</code>（<code>Array.from</code> 来数，不是 <code>.length</code>）显示，超过 80 个字时变红。</p>
 <p>校验函数 <code>validateCreateFields</code> 也读 <code>title.value.trim()</code>，空值时执行 <code>createErrors.title = '请输入报修标题'</code>。<code>createErrors</code> 来自 <code>reactive&lt;Record&lt;string, string&gt;&gt;({ title: '', description: '' })</code>，改它的属性，<code>v-if="createErrors.title"</code> 的错误文字就会出来。<code>ref</code> 适合装一个值，<code>reactive</code> 适合装一组字段。</p>
 <p>Vue 会把渲染时读到的值记成依赖，依赖变了才重新执行用到它的那一小块，不用手写「改完文字再刷新」。模板里的双大括号 <code>{{ }}</code> 把变量值插进文字，<code>:disabled</code> 这类带冒号的属性也会跟着变量走。<code>canCreateTicket</code> 这样的 <code>computed</code> 读其他响应式变量并缓存结果，依赖更新时自动重算。</p>
-<p>标题的路线到这里就清楚了：输入框的字符串 → <code>title.value</code> → <code>validateCreateFields</code> 校验 → <code>payload.title</code> → <code>createTicket</code> 发出。</p>
+<p><a href="assets/images/thunderroc/thunderroc-03.svg"><img alt="输入框更新 title.value，去掉首尾空白后分别用于字数显示和提交校验。" src="assets/images/thunderroc/thunderroc-03.svg"/></a></p>
 <h2 id="experiment"><a href="#experiment">动手验证</a></h2>
 <p>先在测试环境打开「IT 报修」，在标题框里输入「 打印机无法连接 」，两边各留一个空格。猜猜计数是 7 还是 9？页面用 trim() 去掉首尾空白后再数，所以你会看到 7 / 80。删掉正文只留空格，点提交，看看校验提示。</p>
 <p>想看工作台怎么判断入口权限，可以安装 Node.js 24，在仓库根目录运行下面的命令。首次进入前端目录后，先执行一次 <code>npm ci</code> 安装项目依赖。</p>

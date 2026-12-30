@@ -32,6 +32,8 @@ tags: [ThunderRoc, 权限管理]
 
 在纸上画两个圈。左圈写 101、102，表示小周能看队列和认领的部门。右圈写 102、103，表示他能查看本人处理记录和提交结果的部门。把 102 写在重叠处。101 部门的单子能出现在队列里，但小周接下之后没有权限提交结果，所以认领时还要核对后面两项权限。
 
+[![队列和认领覆盖 101、102，查看本人处理记录和提交结果覆盖 102、103。只有 102 同时满足四项权限。](assets/images/thunderroc/thunderroc-07.svg)](assets/images/thunderroc/thunderroc-07.svg)
+
 最后，`internal/repository/ticket_repository.go` 的 `applyTicketScope` 把范围变成 SQL 条件：部门集合、仅本人，或全部。范围为空就追加 `1 = 0`，列表自然为零。详情对越界记录统一返回「工单不存在或不可见」，也就是业务码 404，避免通过报错探测别人的工单。
 
 ## 动手验证 {#experiment}

@@ -97,9 +97,7 @@ docker compose -p thunderroc-study -f compose.full.yml ps
 <pre><code class="language-json">{"code":200,"msg":"操作成功"}
 </code></pre>
 <p>把第二个请求画在纸上，就能解释开头的三个端口。</p>
-<pre><code class="language-text">本机 8088   →  web 容器 80         /dev-api/health
-Nginx 转发  →  backend 容器 8080   /health
-</code></pre>
+<p><a href="assets/images/thunderroc/thunderroc-02.svg"><img alt="浏览器访问本机 8088，由 Web 容器的 80 端口接收。首页直接返回，健康检查转到后端 8080。" src="assets/images/thunderroc/thunderroc-02.svg"/></a></p>
 <p><code>thunderroc-ui/nginx.conf</code> 里的 <code>location /dev-api/</code> 选中这类请求。<code>proxy_pass</code> 地址末尾的斜杠让匹配到的前缀被 <code>/</code> 替换。文件里写的主机是 <code>127.0.0.1</code>，再看同目录的 <code>Dockerfile</code>，构建镜像时它会把主机换成 <code>backend</code>。Go 在 <code>cmd/server/main.go</code> 里注册的路径正是 <code>/health</code>。</p>
 <h2 id="diagnose"><a href="#diagnose">一道排障题</a></h2>
 <p>首页能开，健康检查也成功，能据此断定小林一定可以报修吗？打开 <code>main.go</code> 搜 <code>func health</code>。它直接返回成功，整个函数没有尝试登录或写入一张单。要验证小林的权限，得让他实际提交一次。</p>

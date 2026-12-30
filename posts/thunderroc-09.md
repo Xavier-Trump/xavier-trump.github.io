@@ -28,6 +28,8 @@ tags: [ThunderRoc, 动态表单]
 
 假设有个单选字段叫「位置」，选项值 2 代表「整层」。以后把选项 2 改成「会议室」，只存数字 2 的旧单就可能被读错。把选项和值一起保存，查看详情时才知道当时的 2 指哪儿。
 
+[![旧单和新单都保存选项值 2。旧版本将它解释为整层，新版本解释为会议室。](assets/images/thunderroc/thunderroc-09.svg)](assets/images/thunderroc/thunderroc-09.svg)
+
 `internal/model/ticket.go` 的 `Ticket` 除了 `FormMode`、`FormRevision`，还有 `SchemaSnapshot` 和 `ValuesSnapshot`。`validateTicketCreate` 校验通过后返回的两段 JSON 原样写进这两列。`SchemaSnapshot` 是整份表单结构，包括字段标签与选项列表。`ValuesSnapshot` 是这次填的字段值。`ValidateFormValues` 只按服务端读到的结构核对，必填、数值范围、日期、选项都对得上，未知字段会被拒绝，多选不许重复。
 
 `validateTicketCreate` 还按 `Mode` 区别对待：`basic` 和 `fallback` 不接受附加字段，`fallback` 还要带同意降级的标记。只有 `custom` 才逐字段校验 `values`。`SchemaSnapshot` 是服务端解析后的结构，`ValuesSnapshot` 是 `input.values` 序列化后的结果，两段文字和 `FormRevision` 一起写入 `itsm_ticket` 的同一行。

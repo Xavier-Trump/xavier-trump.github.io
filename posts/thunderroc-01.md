@@ -39,6 +39,8 @@ tags: [ThunderRoc, 产品设计]
 
 还有个细节。第 4 版落回小周手里，省去了重新抢单的一步。主管把处理中的单子收回队列，才会重新出现「待接单」。画图时给箭头标上动词，这两条路就很难弄混了。
 
+[![申请人提交后，工程师认领并送验。退回交还原工程师，主管收回才会回到队列。](assets/images/thunderroc/thunderroc-01.svg)](assets/images/thunderroc/thunderroc-01.svg)
+
 ## 去仓库里找证据 {#evidence}
 
 打开下面的测试文件，按 Ctrl+F 搜 `TestTicketFullLifecycleActionsAndEvents`。测试是一段让程序替我们走流程、比对预期的代码。先跳过看不懂的符号，只圈出六个动词。

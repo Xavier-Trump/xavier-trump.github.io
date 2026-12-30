@@ -70,6 +70,7 @@
       <div class="prose">
         <p>POST <code>/itsm/tickets</code> 是提交报修工单的接口。浏览器里点一下「提交」，请求要经过一大串代码才落库。这篇只追一条主线：路由表在哪认路，Handler 怎样接住它，Service 又做了什么。读法很简单，每走一步只问两个问题：现在在哪一层，手上这个值是什么类型。</p>
 <h2 id="route"><a href="#route">路由先认门</a></h2>
+<p><a href="assets/images/thunderroc/thunderroc-05.svg"><img alt="请求先经过登录与权限检查。Handler 解码失败返回业务码 422，成功后交给 Service。" src="assets/images/thunderroc/thunderroc-05.svg"/></a></p>
 <p>打开 <code>cmd/server/main.go</code>，找到 <code>newRouter</code> 函数。它返回两个值：<code>(*gin.Engine, *service.JobService)</code>，第一个就是 Gin 的引擎。前面 <code>auth := r.Group("")</code> 建了一个需要登录的路由组，<code>auth.Use(...)</code> 给它挂上鉴权中间件。再往下翻，可以看到：</p>
 <pre><code class="language-go">tickets := auth.Group("/itsm/tickets")
 // 省略权限变量和其他路由

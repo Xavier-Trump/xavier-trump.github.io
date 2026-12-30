@@ -12,6 +12,8 @@ tags: [ThunderRoc, HTTP]
 
 ## 一个 POST 请求 {#request}
 
+[![浏览器先读取表单版本，提交时带上版本和请求标识。后端写入成功后返回单号。](assets/images/thunderroc/thunderroc-04.svg)](assets/images/thunderroc/thunderroc-04.svg)
+
 `thunderroc-ui/src/views/itsm/index.vue` 的 `submitCreate` 校验通过后拼出 `payload`，交给 `sendCreate`，`sendCreate` 再调用 `thunderroc-ui/src/api/ticket.ts` 的 `createTicket`：
 
 ```ts

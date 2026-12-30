@@ -53,7 +53,7 @@ const payload: CreateTicketInput = {
 
 Vue 会把渲染时读到的值记成依赖，依赖变了才重新执行用到它的那一小块，不用手写「改完文字再刷新」。模板里的双大括号 `{{ }}` 把变量值插进文字，`:disabled` 这类带冒号的属性也会跟着变量走。`canCreateTicket` 这样的 `computed` 读其他响应式变量并缓存结果，依赖更新时自动重算。
 
-标题的路线到这里就清楚了：输入框的字符串 → `title.value` → `validateCreateFields` 校验 → `payload.title` → `createTicket` 发出。
+[![输入框更新 title.value，去掉首尾空白后分别用于字数显示和提交校验。](assets/images/thunderroc/thunderroc-03.svg)](assets/images/thunderroc/thunderroc-03.svg)
 
 ## 动手验证 {#experiment}
 

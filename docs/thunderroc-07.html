@@ -80,6 +80,7 @@
 <h2 id="scope"><a href="#scope">数据范围决定能看见哪些行</a></h2>
 <p><code>internal/service/ticket_scope.go</code> 的 <code>scopeFor</code> 汇总「授予某项权限的角色」的范围。<code>DataScope</code> 的 1 到 5 分别表示全部、自定义部门、本部门、本部门及以下、仅本人。认领要同时具备待接单、认领、我处理的、提交处理结果四项权限，<code>scopesFor</code> 为每一项求范围，<code>scopesAllow</code> 再逐项求交集。</p>
 <p>在纸上画两个圈。左圈写 101、102，表示小周能看队列和认领的部门。右圈写 102、103，表示他能查看本人处理记录和提交结果的部门。把 102 写在重叠处。101 部门的单子能出现在队列里，但小周接下之后没有权限提交结果，所以认领时还要核对后面两项权限。</p>
+<p><a href="assets/images/thunderroc/thunderroc-07.svg"><img alt="队列和认领覆盖 101、102，查看本人处理记录和提交结果覆盖 102、103。只有 102 同时满足四项权限。" src="assets/images/thunderroc/thunderroc-07.svg"/></a></p>
 <p>最后，<code>internal/repository/ticket_repository.go</code> 的 <code>applyTicketScope</code> 把范围变成 SQL 条件：部门集合、仅本人，或全部。范围为空就追加 <code>1 = 0</code>，列表自然为零。详情对越界记录统一返回「工单不存在或不可见」，也就是业务码 404，避免通过报错探测别人的工单。</p>
 <h2 id="experiment"><a href="#experiment">动手验证</a></h2>
 <p>在仓库根目录运行：</p>

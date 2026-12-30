@@ -77,6 +77,7 @@
 <p><code>ProcessDefinition.Status</code> 为 1 才能发起，2 是挂起。每个 <code>Task</code> 还带 <code>ProcessInstanceID</code>、<code>Name</code>、<code>Assignee</code>、<code>Candidates</code> 和 <code>FormKey</code>。<code>WfTaskService.CompleteTask</code> 先确认任务仍为待办、当前登录人确为办理人，再锁定实例、完成当前任务、写入审批记录并保存本次提交的流程变量，最后调用 <code>nextAssignments</code> 求出下一站。</p>
 <p><code>StartProcess</code> 还会写入一条开始的 <code>HistoricActivity</code>，再由 <code>advanceProcess</code> 给第一个审批人建待办。表单里金额字段的 id 必须叫 <code>amount</code>，与两条条件里的变量名对上。改变字段 id，就要同步改连线上的表达式。</p>
 <h2 id="gateway"><a href="#gateway">排他网关只走一条线</a></h2>
+<p><a href="assets/images/thunderroc/thunderroc-10.svg"><img alt="采购初审后，金额不超过 5000 元走经理审批，超过 5000 元走财务审批，随后汇合到采购下单。" src="assets/images/thunderroc/thunderroc-10.svg"/></a></p>
 <p>金额判断是一个 <code>exclusiveGateway</code>，两条出线各带一个 <code>&lt;conditionExpression&gt;</code>：</p>
 <pre><code class="language-xml">&lt;sequenceFlow id="flow_manager" sourceRef="gateway_amount" targetRef="task_manager"&gt;
   &lt;conditionExpression&gt;${amount &amp;lt;= 5000}&lt;/conditionExpression&gt;

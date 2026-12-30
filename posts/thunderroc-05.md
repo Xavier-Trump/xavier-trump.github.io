@@ -12,6 +12,8 @@ POST `/itsm/tickets` 是提交报修工单的接口。浏览器里点一下「�
 
 ## 路由先认门 {#route}
 
+[![请求先经过登录与权限检查。Handler 解码失败返回业务码 422，成功后交给 Service。](assets/images/thunderroc/thunderroc-05.svg)](assets/images/thunderroc/thunderroc-05.svg)
+
 打开 `cmd/server/main.go`，找到 `newRouter` 函数。它返回两个值：`(*gin.Engine, *service.JobService)`，第一个就是 Gin 的引擎。前面 `auth := r.Group("")` 建了一个需要登录的路由组，`auth.Use(...)` 给它挂上鉴权中间件。再往下翻，可以看到：
 
 ```go

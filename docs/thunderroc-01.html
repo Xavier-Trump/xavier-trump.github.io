@@ -86,6 +86,7 @@
 </code></pre>
 <p>两人各做了三次操作。左边的版本号一路增加，右边的状态却能重复。只看「处理中」，你猜不出这是第一次维修，还是有人验收后退回了。要回答这个问题，就得翻时间线。</p>
 <p>还有个细节。第 4 版落回小周手里，省去了重新抢单的一步。主管把处理中的单子收回队列，才会重新出现「待接单」。画图时给箭头标上动词，这两条路就很难弄混了。</p>
+<p><a href="assets/images/thunderroc/thunderroc-01.svg"><img alt="申请人提交后，工程师认领并送验。退回交还原工程师，主管收回才会回到队列。" src="assets/images/thunderroc/thunderroc-01.svg"/></a></p>
 <h2 id="evidence"><a href="#evidence">去仓库里找证据</a></h2>
 <p>打开下面的测试文件，按 Ctrl+F 搜 <code>TestTicketFullLifecycleActionsAndEvents</code>。测试是一段让程序替我们走流程、比对预期的代码。先跳过看不懂的符号，只圈出六个动词。</p>
 <pre><code class="language-text">createBasicTicketForTest → Claim → Resolve → Return → Resolve → Close

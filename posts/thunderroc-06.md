@@ -12,6 +12,8 @@ tags: [ThunderRoc, SQL]
 
 ## 主表与事件表 {#tables}
 
+[![工单主表中 id 为 1 的一行，关联事件表里 ticket_id 为 1 的四行，依版本记录创建、认领、解决和关闭。](assets/images/thunderroc/thunderroc-06.svg)](assets/images/thunderroc/thunderroc-06.svg)
+
 `itsm_ticket` 一行就是一张工单。关键列有 `id`（自增主键）、`ticket_no`（唯一单号）、`title`、`description`、`status`（取值 `open`、`in_progress`、`resolved`、`closed`）、`version`、`applicant_id`、`assignee_id`、`create_time`、`update_time`。`itsm_ticket_event` 记时间线：`ticket_id` 指向工单的 `id`，`version`、`action`、`actor_id`、`from_status`、`to_status`、`note` 记下每一次动作。两张表靠 `ticket_id = id` 关联。
 
 主键 `id` 不能重复。`version` 从 1 开始，每做一个动作就加一。`applicant_id` 是申请人，`assignee_id` 是经办人，没人接单时是 `NULL`。`create_time`、`update_time` 是创建和最后修改的时间。`id` 是给程序看的，`ticket_no` 是给人看的，`IT-000001` 这种单号由服务层拿自增 id 生成。`action` 的取值来自 model 的常量，例如 `create`、`claim`、`resolve`、`close`。`from_status` 和 `to_status` 记下这一步从哪个状态改到哪个状态。

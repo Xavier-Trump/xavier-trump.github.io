@@ -78,6 +78,7 @@
 <p>这个 Revision 由模板内容算出来，像一枚指纹。模板改一个字，哈希变了，版本号就跟着变。<code>Create</code> 里的 <code>validateTicketCreate</code> 先比较 <code>input.revision</code> 与当前 <code>Revision</code>，对不上就返回 <code>ErrTicketFormChanged</code>。表单在浏览器打开后生效的版本变了，拿旧 Revision 提交的人只会收到「报修表单已变化，请刷新」。</p>
 <h2 id="snapshot"><a href="#snapshot">两张快照记住当时的样子</a></h2>
 <p>假设有个单选字段叫「位置」，选项值 2 代表「整层」。以后把选项 2 改成「会议室」，只存数字 2 的旧单就可能被读错。把选项和值一起保存，查看详情时才知道当时的 2 指哪儿。</p>
+<p><a href="assets/images/thunderroc/thunderroc-09.svg"><img alt="旧单和新单都保存选项值 2。旧版本将它解释为整层，新版本解释为会议室。" src="assets/images/thunderroc/thunderroc-09.svg"/></a></p>
 <p><code>internal/model/ticket.go</code> 的 <code>Ticket</code> 除了 <code>FormMode</code>、<code>FormRevision</code>，还有 <code>SchemaSnapshot</code> 和 <code>ValuesSnapshot</code>。<code>validateTicketCreate</code> 校验通过后返回的两段 JSON 原样写进这两列。<code>SchemaSnapshot</code> 是整份表单结构，包括字段标签与选项列表。<code>ValuesSnapshot</code> 是这次填的字段值。<code>ValidateFormValues</code> 只按服务端读到的结构核对，必填、数值范围、日期、选项都对得上，未知字段会被拒绝，多选不许重复。</p>
 <p><code>validateTicketCreate</code> 还按 <code>Mode</code> 区别对待：<code>basic</code> 和 <code>fallback</code> 不接受附加字段，<code>fallback</code> 还要带同意降级的标记。只有 <code>custom</code> 才逐字段校验 <code>values</code>。<code>SchemaSnapshot</code> 是服务端解析后的结构，<code>ValuesSnapshot</code> 是 <code>input.values</code> 序列化后的结果，两段文字和 <code>FormRevision</code> 一起写入 <code>itsm_ticket</code> 的同一行。</p>
 <h2 id="detail"><a href="#detail">详情读的是自己的快照</a></h2>

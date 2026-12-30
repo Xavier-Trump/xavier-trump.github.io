@@ -55,10 +55,7 @@ docker compose -p thunderroc-study -f compose.full.yml ps
 
 把第二个请求画在纸上，就能解释开头的三个端口。
 
-```text
-本机 8088   →  web 容器 80         /dev-api/health
-Nginx 转发  →  backend 容器 8080   /health
-```
+[![浏览器访问本机 8088，由 Web 容器的 80 端口接收。首页直接返回，健康检查转到后端 8080。](assets/images/thunderroc/thunderroc-02.svg)](assets/images/thunderroc/thunderroc-02.svg)
 
 `thunderroc-ui/nginx.conf` 里的 `location /dev-api/` 选中这类请求。`proxy_pass` 地址末尾的斜杠让匹配到的前缀被 `/` 替换。文件里写的主机是 `127.0.0.1`，再看同目录的 `Dockerfile`，构建镜像时它会把主机换成 `backend`。Go 在 `cmd/server/main.go` 里注册的路径正是 `/health`。
 
